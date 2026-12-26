@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IOK Universal Chemistry Laboratory</title>
+<meta name="claude:search" content="A 3D virtual chemistry bench. Pick glassware, then add any element or one of about 200 compounds from a pop-up picker. Reactions follow general rules such as precipitation, neutralisation, displacement and combustion, with a digital thermometer, pH meter and red danger flash.">
+<style>
+:root{color-scheme:light dark;--bg:#e9edf1;--card:#fff;--text:#16222c;--line:#c6d0d8;--acc:#1d4f91;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root{--bg:#10171f;--card:#18232d;--text:#e8eff4;--line:#33444f;--acc:#7db3ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif}
+body.alert::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 6px #e5162b,inset 0 0 60px 20px #e5162bcc;animation:fl .5s infinite alternate;z-index:99}
+@keyframes fl{from{opacity:.25}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){body.alert::after{animation:none}}
+main{max-width:900px;margin:auto;padding:8px;display:grid;gap:8px}
+.stage{position:relative}#view{width:100%;height:clamp(300px,52vh,620px);display:block;border-radius:10px;touch-action:none}
+.meters{position:absolute;top:8px;right:8px;display:grid;gap:5px}
+.m{background:#101a12;color:#7dff9a;font:700 18px monospace;padding:3px 9px;border-radius:5px;text-align:right;min-width:96px}.m small{display:block;font:11px system-ui;color:#9bb}
+button,input,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px}
+button{cursor:pointer}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button:focus-visible,input:focus-visible{outline:3px solid var(--acc)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row input[type=range]{flex:1;min-width:120px;padding:0}
+#msg{font-weight:600;min-height:3em;margin:0}#log{max-height:120px;overflow:auto;font-size:13px}
+#obsw{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:300px;overflow:auto}.ob{border-top:1px solid var(--line);padding:6px 0}.ob ul{margin:4px 0 0 18px;padding:0}
+dialog{width:min(96vw,780px);max-height:90vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px}
+dialog::backdrop{background:#0008}.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,auto) 8px auto auto;gap:2px}
+#pt button{padding:3px 0;font-size:11px;font-weight:700;line-height:1.1;border-radius:3px;color:#16222c;border:0}#pt button small{display:block;font:8px system-ui;font-weight:400}
+.lst{display:grid;gap:4px;margin-top:8px}.lst button{text-align:left;display:flex;justify-content:space-between;gap:8px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.chips button.on{background:var(--acc);color:#fff}
+.big{display:block;width:100%;margin:5px 0}
+button,input,select{min-height:44px;touch-action:manipulation}input,select{font-size:16px}#pt button{min-height:0}
+dialog:not([open]){display:none}
+@media(min-width:900px){main{max-width:1200px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.stage{grid-column:1;grid-row:1/12;position:sticky;top:8px}main>*:not(.stage){grid-column:2}#view{height:clamp(420px,72vh,760px)}}
+</style>
+</head>
+<body>
+<main>
+<div class="stage"><canvas id="view" aria-label="3D lab bench"></canvas>
+<div class="meters"><div class="m" id="th">20.0 °C<small>Thermometer</small></div><div class="m" id="ph">--<small>pH meter</small></div><div class="m" id="vl">0 mL<small>Volume</small></div></div></div>
+<div class="row" id="tabs"></div>
+<div class="row"><button class="p" id="beq">Equipment</button><button class="p" id="bsub">Add substance</button><button id="air">Expose to air</button><button id="ign">Ignite</button><button id="stir">Stir: off</button><button id="empty">Empty</button><button id="ai" hidden>Observe (AI)</button></div>
+<div class="row"><button id="tit">Titration</button><button id="elec">Electrolyse</button><button id="cell">Cell potentials</button><button id="undo">Undo</button><button id="rep">Lab report</button><button id="sav">Save / load</button></div>
+<div class="row"><label for="heat">Hotplate</label><input id="heat" type="range" min="20" max="150" value="20"><b id="hv">20 °C</b></div>
+<p id="msg" aria-live="polite">Tap Equipment to place a vessel, then Add substance.</p>
+<button id="req" hidden>Request this reaction on GitHub</button>
+<details id="obsw"><summary><b>Observation</b></summary><div id="sumry"></div><div id="obs" aria-live="polite"><small>Notes for each reaction appear here, newest first.</small></div><div id="log"></div></details>
+<small>Drag to turn, pinch or scroll to zoom. Reactions follow general teaching rules (ions are counted one for one), not exact quantities, and are not instructions for real experiments. Combinations with no built-in rule are described by an AI model, which can be wrong.</small>
+</main>
+<dialog id="dlg"><div class="dh"><b id="dt"></b><button id="dx">Close</button></div><div id="db"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const N='Hydrogen,Helium,Lithium,Beryllium,Boron,Carbon,Nitrogen,Oxygen,Fluorine,Neon,Sodium,Magnesium,Aluminium,Silicon,Phosphorus,Sulfur,Chlorine,Argon,Potassium,Calcium,Scandium,Titanium,Vanadium,Chromium,Manganese,Iron,Cobalt,Nickel,Copper,Zinc,Gallium,Germanium,Arsenic,Selenium,Bromine,Krypton,Rubidium,Strontium,Yttrium,Zirconium,Niobium,Molybdenum,Technetium,Ruthenium,Rhodium,Palladium,Silver,Cadmium,Indium,Tin,Antimony,Tellurium,Iodine,Xenon,Caesium,Barium,Lanthanum,Cerium,Praseodymium,Neodymium,Promethium,Samarium,Europium,Gadolinium,Terbium,Dysprosium,Holmium,Erbium,Thulium,Ytterbium,Lutetium,Hafnium,Tantalum,Tungsten,Rhenium,Osmium,Iridium,Platinum,Gold,Mercury,Thallium,Lead,Bismuth,Polonium,Astatine,Radon,Francium,Radium,Actinium,Thorium,Protactinium,Uranium,Neptunium,Plutonium,Americium,Curium,Berkelium,Californium,Einsteinium,Fermium,Mendelevium,Nobelium,Lawrencium,Rutherfordium,Dubnium,Seaborgium,Bohrium,Hassium,Meitnerium,Darmstadtium,Roentgenium,Copernicium,Nihonium,Flerovium,Moscovium,Livermorium,Tennessine,Oganesson'.split(',');
+const Y='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+const NAME={},Z={};Y.forEach((s,i)=>{NAME[s]=N[i];Z[s]=i+1});
+const grp=z=>[3,11,19,37,55,87].includes(z)?'Alkali metal':[4,12,20,38,56,88].includes(z)?'Alkaline earth metal':[9,17,35,53,85,117].includes(z)?'Halogen':[2,10,18,36,54,86,118].includes(z)?'Noble gas':[5,14,32,33,51,52].includes(z)?'Metalloid':[1,6,7,8,15,16,34].includes(z)?'Nonmetal':z>=57&&z<=71?'Lanthanide':z>=89&&z<=103?'Actinide':(z>=21&&z<=30)||(z>=39&&z<=48)||(z>=72&&z<=80)||(z>=104&&z<=112)?'Transition metal':'Post-transition metal';
+const GC={'Alkali metal':'#f4b1a6','Alkaline earth metal':'#f5d28f','Halogen':'#b9e3b0','Noble gas':'#c9b8ec','Metalloid':'#a9d9d0','Nonmetal':'#a9cdf2','Lanthanide':'#f1b8d8','Actinide':'#e7a3c0','Transition metal':'#cfd8e0','Post-transition metal':'#d9dcc4'};
+const isMetal=s=>!['Metalloid','Nonmetal','Halogen','Noble gas'].includes(grp(Z[s]));
+const radio=s=>{const z=Z[s];return z==43||z==61||z>=84&&z!=86&&0||z>=84};
+// ---- chemistry data ----
+const CAT={Li:['Lithium',1],Na:['Sodium',1],K:['Potassium',1],Rb:['Rubidium',1],Cs:['Caesium',1],Ag:['Silver',1],NH4:['Ammonium',1],Ca:['Calcium',2],Ba:['Barium',2],Mg:['Magnesium',2],Zn:['Zinc',2],Cu:['Copper(II)',2],Pb:['Lead(II)',2],Ni:['Nickel(II)',2],Fe:['Iron(III)',3],Al:['Aluminium',3]};
+const AN={Cl:['chloride',1],Br:['bromide',1],I:['iodide',1],NO3:['nitrate',1],CH3COO:['ethanoate',1],OH:['hydroxide',1],HCO3:['hydrogencarbonate',1],SO4:['sulfate',2],CO3:['carbonate',2],PO4:['phosphate',3]};
+const POLY=['NH4','NO3','CH3COO','OH','HCO3','SO4','CO3','PO4'],G1=['Li','Na','K','Rb','Cs','NH4'];
+const sub=s=>s.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);const gcd=(a,b)=>b?gcd(b,a%b):a;
+function F(c,a){const cc=CAT[c][1],ac=AN[a][1],g=gcd(cc,ac),nc=ac/g,na=cc/g,p=(s,n)=>n==1?s:POLY.includes(s)?'('+s+')'+n:s+n;return sub(p(c,nc)+p(a,na))}
+function sol(c,a){if(G1.includes(c)||a==='NO3'||a==='CH3COO'||a==='HCO3')return true;if(['Cl','Br','I'].includes(a))return!['Ag','Pb'].includes(c);if(a==='SO4')return!['Ba','Pb','Ag','Ca'].includes(c);if(a==='OH')return['Ba','Ca'].includes(c);return false}
+const PC={CuOH:'#4f86d6',FeOH:'#a5502a',NiOH:'#6cc08a',MgOH:'#f4f4f4',AlOH:'#f4f4f4',ZnOH:'#f4f4f4',CuCO3:'#5fb59a',AgBr:'#efe6b0',AgI:'#e8d44a',PbI:'#f2d311',PbCl:'#f4f4f4',AgCl:'#f4f4f4',BaSO4:'#f4f4f4',PbSO4:'#f4f4f4',AgCO3:'#e8d9a0',CuPO4:'#6fbfd0',FePO4:'#e8d9a0'};
+const RANK={Rb:0,Cs:0,K:1,Na:2,Li:3,Ca:4,Mg:5,Al:6,Zn:7,Fe:8,Ni:9,Sn:10,Pb:11,H:12,Cu:13,Ag:14,Au:15};
+const FL={Na:'#ffa726',K:'#c58cff',Li:'#e0405a',Rb:'#b04bd0',Cs:'#7a7cff',Ca:'#e8643a'},DEP={Cu:'#b8693a',Ag:'#d8dde2'};
+const OIL=['Li','Na','K','Rb','Cs'],TOXIC=['Pb','Ba'];
+const ACIDS={hcl:['Hydrochloric acid','HCl','Cl',1],h2so4:['Sulfuric acid','H₂SO₄','SO4',.5],hno3:['Nitric acid','HNO₃','NO3',1],acoh:['Ethanoic (acetic) acid','CH₃COOH','CH3COO',2.9],citric:['Citric acid','C₆H₈O₇','Cit',2.2]};
+const ORG={methane:['Methane','CH₄','alkane'],hexane:['Hexane','C₆H₁₄','alkane'],ethene:['Ethene','C₂H₄','alkene'],ethanol:['Ethanol','C₂H₅OH','alcohol']};
+const sup=n=>n==1?'':'²³'[n-2],CN={'#4f86d6':'blue','#a5502a':'reddish-brown','#6cc08a':'green','#f4f4f4':'white','#5fb59a':'green','#efe6b0':'cream','#e8d44a':'yellow','#f2d311':'yellow','#e8d9a0':'pale yellow','#6fbfd0':'light blue','#f2f2f2':'white','#4aa3e0':'blue','#d9a441':'yellow-brown','#5cc27a':'green','#ee9a33':'orange'};
+const colName=h=>CN[h]||'coloured';
+function ionEq(c,a){const cc=CAT[c][1],ac=AN[a][1],g=gcd(cc,ac),nc=ac/g,na=cc/g,q=n=>n==1?'':n;return q(nc)+sub(c)+sup(cc)+'⁺(aq) + '+q(na)+sub(a)+sup(ac)+'⁻(aq) → '+F(c,a)+'(s)'}
+const mEq=s=>{const z=(CAT[s]||[0,2])[1];return z==1?'2'+s+' + 2H⁺ → 2'+s+'⁺ + H₂':z==2?s+' + 2H⁺ → '+s+'²⁺ + H₂':'2'+s+' + 6H⁺ → 2'+s+'³⁺ + 3H₂'};
+const wEq=s=>OIL.includes(s)?'2'+s+' + 2H₂O → 2'+s+'OH + H₂':s+' + 2H₂O → '+s+'(OH)₂ + H₂';
+function dEq(m,k){const za=(CAT[m]||[0,2])[1],zb=CAT[k][1],l=za*zb/gcd(za,zb),ca=l/za,cb=l/zb,q=n=>n==1?'':n;return q(ca)+m+' + '+q(cb)+k+sup(zb)+'⁺ → '+q(ca)+m+sup(za)+'⁺ + '+q(cb)+k}
+const COMB={methane:['CH₄ + 2O₂ → CO₂ + 2H₂O',['Burns with a clean, pale blue flame.'],'#7fb8ff'],hexane:['2C₆H₁₄ + 19O₂ → 12CO₂ + 14H₂O',['Burns with a yellow, slightly smoky flame.'],'#ffb02e'],ethene:['C₂H₄ + 3O₂ → 2CO₂ + 2H₂O',['Burns with a bright yellow, sooty flame.'],'#ffc933'],ethanol:['C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O',['Burns with a pale blue, almost invisible flame.'],'#8fc2ff']};
+const AL='Strongly alkaline solution (pH 13 to 14): universal indicator turns purple, phenolphthalein turns pink.',HS='Colourless bubbles of hydrogen; it burns with a squeaky pop.';
+const WOBS={Li:['Floats and moves about the surface, fizzing steadily.','Gets smaller and dissolves; usually no flame.',HS,AL],Na:['Floats, melts into a silvery ball and darts across the surface, fizzing.','Often burns with an orange-yellow flame until the ball disappears.',HS,AL],K:['Floats and melts at once, rushing about the surface.','Burns with a lilac flame, often ending in a small explosion.',HS,AL],Rb:['Reacts explosively on contact and can shatter the container.','A red-violet flame may be seen as the hydrogen ignites.','Hydrogen is released very quickly.',AL],Cs:['Sinks (it is denser than water) and reacts explosively on contact.','The hydrogen ignites with a blue-violet flame and a loud bang; the container may shatter.','A very large amount of heat is released.',AL],Ca:['Sinks and fizzes steadily.',HS,'The water turns cloudy white as calcium hydroxide, which is only slightly soluble, forms.','Universal indicator turns purple-blue (pH about 12).'],Mg:['In cold water almost nothing is seen; in hot water slow bubbles form on the metal.',HS,'The solution becomes weakly alkaline (pH about 10).']};
+function obsAdd(v,o){const p=$('obs').querySelector('small');if(p)p.remove();const L=(o.ob||[]).slice();if(o.dT>1)L.push('Temperature rises (exothermic).');else if(o.dT<-1)L.push('Temperature falls (endothermic).');if(o.danger||o.toxic)L.push('Hazard: '+(o.toxic?'toxic substance or gas.':'violent reaction or fire.'));const d=document.createElement('div');d.className='ob';const b=document.createElement('b');b.textContent='Vessel '+(vs.indexOf(v)+1)+': '+(o.eq||'Observation');d.append(b);const u=document.createElement('ul');L.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.append(li)});d.append(u);$('obs').prepend(d);while($('obs').children.length>30)$('obs').lastChild.remove()}
+const KIT={beaker:'Beaker',flask:'Conical flask',tube:'Test tube',cup:'Foam cup'};
+const skip=(c,a)=>(a==='HCO3'&&!['Na','K'].includes(c))||(c==='Ag'&&a==='OH')||(c==='NH4'&&['OH','CO3','PO4'].includes(a)&&0)||(c==='NH4'&&a==='OH')||(['Fe','Cu'].includes(c)&&a==='I')||(['Fe','Al'].includes(c)&&a==='CO3');
+const LIB=[];
+for(const k in ACIDS)LIB.push({id:k,name:ACIDS[k][0],f:ACIDS[k][1],g:'Acids'});
+for(const c in CAT)for(const a in AN){if(skip(c,a))continue;const b=a==='OH'&&sol(c,a);LIB.push({id:c+':'+a,name:CAT[c][0]+' '+AN[a][0]+(b?' (solution)':''),f:F(c,a),g:b?'Bases':'Salts'})}
+LIB.push({id:'water',name:'Water',f:'H₂O',g:'Other'},{id:'br2',name:'Bromine water',f:'Br₂(aq)',g:'Other'});
+for(const k in ORG)LIB.push({id:k,name:ORG[k][0],f:ORG[k][1],g:'Organic'});
+const LN={};LIB.forEach(x=>LN[x.id]=x.name);const nm=id=>NAME[id]||LN[id]||id;
+const AM=[1.008,4.0026,6.94,9.012,10.81,12.011,14.007,15.999,18.998,20.18,22.99,24.305,26.982,28.085,30.974,32.06,35.45,39.948,39.098,40.078,44.956,47.867,50.942,51.996,54.938,55.845,58.933,58.693,63.546,65.38,69.723,72.63,74.922,78.971,79.904,83.798,85.468,87.62,88.906,91.224,92.906,95.95,98,101.07,102.91,106.42,107.87,112.41,114.82,118.71,121.76,127.6,126.9,131.29,132.91,137.33,138.91,140.12,140.91,144.24,145,150.36,151.96,157.25,158.93,162.5,164.93,167.26,168.93,173.05,174.97,178.49,180.95,183.84,186.21,190.23,192.22,195.08,196.97,200.59,204.38,207.2,208.98,209,210,222,223,226,227,232.04,231.04,238.03,237,244,243,247,247,251,252,257,258,259,266,267,268,269,270,277,278,281,282,285,286,289,290,293,294,294];
+const IM={NH4:18.04,NO3:62,CH3COO:59.04,OH:17.01,HCO3:61.02,SO4:96.06,CO3:60.01,PO4:94.97},AMM={hcl:36.46,h2so4:98.08,hno3:63.01,acoh:60.05,citric:192.12},OMM={methane:16.04,hexane:86.18,ethene:28.05,ethanol:46.07},DENS={ethanol:.79,hexane:.66,Br:3.12,Hg:13.53};
+const imass=x=>IM[x]||AM[Z[x]-1];
+function MM(id){if(NAME[id])return AM[Z[id]-1];if(ACIDS[id])return AMM[id];if(ORG[id])return OMM[id];if(id.includes(':')){const[c,a]=id.split(':'),cc=CAT[c][1],ac=AN[a][1],g=gcd(cc,ac);return ac/g*imass(c)+cc/g*imass(a)}return 18.015}
+const CAP={beaker:250,flask:250,tube:20,cup:200},GAS=['H','He','N','O','F','Cl','Ne','Ar','Kr','Xe','Rn'],LIQE=['Br','Hg'];
+function kindOf(id){if(NAME[id])return GAS.includes(id)?'gas':LIQE.includes(id)?'liq':'solid';if(ACIDS[id])return'acid';if(id==='water'||id==='br2'||ORG[id])return id==='methane'||id==='ethene'?'gas':'liq';if(id.includes(':')){const[c,a]=id.split(':');return a==='OH'&&sol(c,a)?'base':'solid'}return'solid'}
+function CONC(id){if(ACIDS[id])return id==='citric'?[['Solution',1]]:id==='acoh'?[['Dilute',1],['Glacial',17.4]]:[['Dilute',1],['Concentrated',{hcl:12,h2so4:18,hno3:16}[id]]];const c=id.split(':')[0];return c==='Ca'?[['Saturated',.02]]:c==='Ba'?[['Saturated',.2]]:[['Dilute',1],['Concentrated',10]]}
+function mkAmt(id,q,M){const k=kindOf(id);let n,u='mL',vl=false,aq=false;
+ if(k==='solid'){n=q/MM(id);u='g'}else if(k==='gas')n=q/24000;else if(k==='acid'||k==='base'){n=M*q/1000;vl=aq=true}else{n=q*(DENS[id]||1)/MM(id);vl=true;aq=id==='water'||id==='br2'}
+ return{q,M,unit:u,n,vl,aq}}
+function defAmt(id){const k=kindOf(id),o=(k==='acid'||k==='base')?CONC(id)[0][1]:null;return mkAmt(id,{solid:NAME[id]&&isMetal(id)?.5:5,liq:50,gas:100,acid:25,base:25}[k],o)}
+const SG={'Na:Cl':36,'K:Cl':34,'Na:NO3':87,'K:NO3':32,'Na:CO3':21.5,'Na:HCO3':9.6,'Cu:SO4':20,'NH4:Cl':37,'Na:SO4':28,'K:I':140,'Mg:SO4':35,'Zn:SO4':58,'Na:Br':90,'Na:I':180,'Ag:NO3':200,'K:Br':65};
+const EO={Li:-3.04,Cs:-3.03,Rb:-2.98,K:-2.93,Ca:-2.87,Na:-2.71,Mg:-2.37,Al:-1.66,Zn:-.76,Ni:-.26,Pb:-.13,Fe:-.04,Cu:.34,Ag:.8,Au:1.5,H:0},ZCH={Au:3,H:1,Ag:1};
+const zc=s=>ZCH[s]||(CAT[s]?CAT[s][1]:2),lcm=(a,b)=>a*b/gcd(a,b),f2=x=>+x.toPrecision(2);
+function dissolveFrac(v,id,amt){const lim=(SG[id]||20)*Math.max(1,v.vAq)/100*(1+Math.max(-.5,(v.T-25)*.012));return Math.min(1,lim/amt.q)}
+const amtTxt=a=>(a.M?a.M+' M, ':'')+(+a.q.toPrecision(3))+' '+a.unit+' ('+(+a.n.toPrecision(2))+' mol)';
+
+// ---- vessel state and reaction engine ----
+let vs=[],cur=null,msgT=0,build3d=null,hotOn=false,SM=null,aiBusy=false,aiCache={};
+const say=t=>$('msg').textContent=t,note=t=>{const d=document.createElement('div');d.textContent=t;$('log').prepend(d)};
+const rm=(a,x)=>{const i=a.indexOf(x);if(i>=0)a.splice(i,1);return i>=0};
+function wet(v){v.water=true;v.pend.forEach(p=>{v.cat.push(p.c);v.an.push(p.a);if(p.amt){const f=dissolveFrac(v,p.id,p.amt);if(f<1){p.amt.und=p.amt.q*(1-f);p.amt.n*=f;v.ppt.push({c:p.c,a:p.a,und:1});v.pc='#f4f4f4'}}});v.pend=[]}
+function settle(v){
+ let ch=true,g=0;
+ const ev=(t,o={})=>{const sc=v.sc==null?1:v.sc;v.boost+=(o.dT||0)*sc;v.act=Math.min(1,.5+.5*sc);if(o.gas){v.gas=1;v.gc=o.gc||'#ffffff'}if(o.flame)v.flame=o.flame;if(o.danger||o.toxic)v.danger=performance.now()+9000;if(o.danger)v.boom=Math.min(1,.4+sc);v.n++;t=(o.toxic?'TOXIC: ':o.danger?'DANGER: ':'')+t;say(t.split('. ')[0].replace(/\.$/,'')+'. Details are under Observation.');note(t);obsAdd(v,o)};
+ while(ch&&g++<40){ch=false;
+  if(v.cat.includes('H')&&v.an.includes('OH')){rm(v.cat,'H');rm(v.an,'OH');ev('H⁺ + OH⁻ → H₂O. Neutralisation: the mixture warms.',{dT:10,eq:'H⁺(aq) + OH⁻(aq) → H₂O(l)',ob:['No colour change: the solution stays colourless unless an indicator is present.','The pH moves towards 7.']});ch=true;continue}
+  for(const x of['CO3','HCO3'])if(v.cat.includes('H')&&v.an.includes(x)){rm(v.cat,'H');rm(v.an,x);ev('Acid with '+(x==='CO3'?'carbonate':'hydrogencarbonate')+': carbon dioxide gas fizzes off'+(x==='HCO3'?' and the mixture cools (endothermic).':'.'),{dT:x==='HCO3'?-5:-1,gas:1,eq:x==='CO3'?'CO₃²⁻ + 2H⁺ → H₂O + CO₂':'HCO₃⁻ + H⁺ → H₂O + CO₂',ob:['Effervescence: colourless, odourless bubbles of carbon dioxide.','The gas turns limewater milky.']});ch=true;break}
+  if(ch)continue;
+  const di=v.cat.includes('H')?v.ppt.findIndex(p=>p.a==='CO3'||p.a==='OH'):-1;
+  if(di>=0){const p=v.ppt.splice(di,1)[0];rm(v.cat,'H');v.cat.push(p.c);ev(F(p.c,p.a)+' dissolves in the acid'+(p.a==='CO3'?', releasing carbon dioxide.':', forming water.'),{dT:3,gas:p.a==='CO3',eq:F(p.c,p.a)+' + acid → salt + '+(p.a==='CO3'?'CO₂ + H₂O':'H₂O'),ob:['The solid dissolves, leaving a clear solution.'].concat(p.a==='CO3'?['Colourless bubbles of carbon dioxide form.']:[])});ch=true;continue}
+  for(const c of v.cat){if(c==='H')continue;const a=v.an.find(a=>!sol(c,a));if(a){rm(v.cat,c);rm(v.an,a);v.ppt.push({c,a});v.pc=PC[c+a]||'#f2f2f2';v.cloud=1;ev(CAT[c][0]+' and '+AN[a][0]+' ions form insoluble '+F(c,a)+': a precipitate appears.',{dT:1,toxic:TOXIC.includes(c),eq:ionEq(c,a),ob:['A '+colName(v.pc)+' precipitate forms and the mixture turns cloudy.','The solid slowly settles to the bottom.']});ch=true;break}}
+  if(ch)continue;
+  for(const m of v.metals){if(m.gone||m.oil)continue;const r=RANK[m.s];if(r===undefined)continue;
+   if(!v.water&&OIL.includes(m.s)&&v.air&&!m.tarn){m.tarn=1;m.col='#9aa3a8';ev(NAME[m.s]+' tarnishes within seconds as it reacts with oxygen and moisture. This is why it is kept under oil.',{dT:3,eq:'4'+m.s+' + O₂ → 2'+m.s+'₂O',ob:['The shiny silvery surface turns dull grey within seconds.','This is why the metal is stored under oil.']});ch=true;break}
+   if(v.cat.includes('H')&&r<12){rm(v.cat,'H');v.cat.push(m.s);m.gone=1;const nox=v.an.includes('NO3');
+    ev(NAME[m.s]+' dissolves in the acid'+(nox?': nitric acid is oxidising, so toxic nitrogen oxides form as well as other products.':', giving hydrogen gas.'),{dT:r<=4?30:r<=7?12:5,gas:1,danger:r<=4,toxic:nox,flame:r<=4?FL[m.s]:null,gc:nox?'#b5651d':null,eq:nox?m.s+' + HNO₃ → nitrate + nitrogen oxides + H₂O':mEq(m.s),ob:nox?['The metal dissolves.','Brown fumes of nitrogen dioxide appear where the gas meets air (toxic).']:['The metal fizzes and dissolves.',HS].concat(r<=4?['The reaction is violent and the hydrogen can ignite.']:[])});ch=true;break}
+   if(v.cat.includes('H')&&v.an.includes('NO3')&&r>12&&r<15){rm(v.cat,'H');v.cat.push(m.s);m.gone=1;ev(NAME[m.s]+' dissolves in nitric acid, releasing toxic nitrogen oxide gas.',{dT:8,gas:1,toxic:1,gc:'#b5651d',eq:m.s==='Cu'?'3Cu + 8HNO₃ → 3Cu(NO₃)₂ + 2NO + 4H₂O':'3Ag + 4HNO₃ → 3AgNO₃ + NO + 2H₂O',ob:['The metal dissolves.',m.s==='Cu'?'The solution turns blue.':'The solution stays colourless.','Brown fumes of nitrogen dioxide form (toxic).']});ch=true;break}
+   if(v.water&&r<=5&&(r<5||v.T>=80)){m.gone=1;v.cat.push(m.s);v.an.push('OH');ev(r<=3?NAME[m.s]+' reacts violently with water, giving hydrogen gas and a corrosive hydroxide. The heat can ignite the gas.':r===4?'Calcium reacts steadily with water, giving hydrogen and calcium hydroxide.':'Hot water is needed: magnesium reacts slowly, giving hydrogen and magnesium hydroxide.',{dT:r===0?60:r===1?55:r===2?45:r===3?20:r===4?12:4,gas:1,danger:r<=3,flame:r<=3?FL[m.s]:null,eq:wEq(m.s),ob:WOBS[m.s]});ch=true;break}
+   if(r>4)for(const k of v.cat){if(k!=='H'&&RANK[k]!==undefined&&r<RANK[k]){rm(v.cat,k);v.cat.push(m.s);m.gone=1;m.coat=DEP[k]||'#8d9399';ev(NAME[m.s]+' displaces '+CAT[k][0]+' ions: a coating of '+k+' metal forms on the surface. The more reactive metal goes into solution. Standard cell potential is about +'+(EO[k]-EO[m.s]).toFixed(2)+' V.',{dT:8,eq:dEq(m.s,k),ob:[k==='Cu'?'A pink-brown solid (copper) coats the metal.':k==='Ag'?'Grey-silver crystals of silver form.':'A grey solid deposits on the metal.'].concat(k==='Cu'?['The blue colour of the solution fades.']:[])});ch=true;break}}
+   if(ch)break}
+  if(ch)continue;
+  {const hxn=['Cl','Br'].find(h=>v.items.includes(h)&&v.water&&!v['hd'+h]&&(h==='Cl'?['I','Br']:['I']).some(t=>v.an.includes(t)));
+   if(hxn){const x=(hxn==='Cl'?['I','Br']:['I']).find(t=>v.an.includes(t));v['hd'+hxn]=1;rm(v.an,x);v.an.push(hxn);v.aiCol=x==='I'?'#8b5a2b':'#ee9a33';
+    ev(NAME[hxn==='Cl'?'Cl':'Br']+' oxidises '+(x==='I'?'iodide':'bromide')+' ions, so '+(x==='I'?'iodine':'bromine')+' is released and the solution turns '+(x==='I'?'brown':'orange')+'.',{dT:3,eq:hxn+'\u2082 + 2'+x+'\u207b \u2192 2'+hxn+'\u207b + '+x+'\u2082',ob:[x==='I'?'The colourless solution turns brown as iodine forms.':'The solution turns orange as bromine forms.',(hxn==='Cl'?'Chlorine':'Bromine')+' is a stronger oxidising agent than '+(x==='I'?'iodide':'bromide')+' ions, so it takes their electrons (redox).']});ch=true;continue}}
+  if(v.br2&&v.org.some(o=>ORG[o][2]==='alkene')){v.br2=false;ev('Alkene + bromine water: the orange colour disappears as bromine adds across the C=C bond, giving a dibromoalkane.',{dT:2,eq:'CₙH₂ₙ + Br₂ → CₙH₂ₙBr₂',ob:['The orange-brown bromine water turns colourless straight away.','This is the test for a C=C double bond.']});ch=true;continue}
+  if(v.org.length&&v.air&&v.ign){const o=v.org[0];v.org=[];v.ign=false;ev(ORG[o][0]+' burns in air, giving carbon dioxide and water (carbon monoxide, which is toxic, forms if air is short).',{dT:40,flame:COMB[o][2],danger:1,gas:1,eq:COMB[o][0],ob:COMB[o][1].concat(['Heat is released.','Droplets of water condense on a cool surface and the gas turns limewater milky.'])});ch=true;continue}
+  if(v.org.includes('ethanol')&&v.acids.includes('acoh')&&v.acids.includes('h2so4')&&v.T>=60&&!v.este){v.este=1;ev('Esterification (sulfuric acid catalyst, warm): ethanol and ethanoic acid give ethyl ethanoate and water. It has a sweet, fruity smell.',{dT:1,eq:'CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O',ob:['A sweet, fruity smell (like pear drops) is noticed.','The ester forms as a separate layer on top.']});ch=true;continue}
+ }
+}
+function phOf(v){if(v.aiPh!=null)return v.aiPh;if(!v.water)return null;
+ const V=Math.max(1,v.vAq)/1000;let h=0,oh=0,oc=0,c3=false,c1=false,weak=true,pKa=4.76;
+ for(const id of v.items){const a=v.amt[id];if(!a)continue;
+  if(id==='tit'){if(a.tit==='acid'){h+=a.n;weak=false}else oh+=a.n;continue}
+  if(ACIDS[id]){h+=a.n*(id==='h2so4'?2:1);if(id==='citric')pKa=3.1;else if(id!=='acoh')weak=false}
+  else if(id.includes(':')){const[c,an]=id.split(':'),cc=CAT[c][1],g=gcd(cc,AN[an][1]);
+   if(an==='OH'&&sol(c,an))oh+=a.n*cc;else if(an==='CO3'){oc+=2*a.n*(cc/g);if(sol(c,an))c3=true}else if(an==='HCO3'){oc+=a.n;c1=true}}}
+ for(const m of v.metals)if(m.gone&&!m.coat){const a=v.amt[m.s];if(!a)continue;let eq=a.n*((CAT[m.s]||[0,2])[1]);const tk=Math.min(eq,h);h-=tk;eq-=tk;if(RANK[m.s]<=4)oh+=eq}
+ for(const p of v.ppt)if(p.a==='OH'&&CAT[p.c]){const cc=CAT[p.c][1],src=v.items.filter(i=>i.startsWith(p.c+':')&&!i.endsWith(':OH')).reduce((t,i)=>t+(v.amt[i]?v.amt[i].n:0),0);oh-=Math.min(src,oh/cc)*cc}
+ const net=h-oh-oc,t=1e-7;let p;
+ if(weak&&h>t&&oh>t&&oc<t&&net>t){p=pKa+Math.log10(oh/net)}else if(weak&&h>t&&oc<t&&Math.abs(net)<=t){p=7+.5*(pKa+Math.log10(h/V))}else if(net>t){const c=net/V;p=weak?.5*(pKa-Math.log10(c)):-Math.log10(c);if(weak&&p>7)p=7}
+ else if(net<-t){const ex=oh-h;if(ex>t){p=14+Math.log10(ex/V);if(v.ppt.some(q=>q.a==='OH')&&!v.items.some(i=>i.endsWith(':OH')))p=Math.min(p,10.5)}else p=c3?11.3:c1?8.3:7}
+ else p=7;
+ return Math.max(-2,Math.min(15,p))}
+const solCol=v=>v.aiCol?v.aiCol:v.br2?'#ee9a33':v.cat.includes('Cu')?'#4aa3e0':v.cat.includes('Fe')?'#d9a441':v.cat.includes('Ni')?'#5cc27a':null;
+function addSub(id,amt){
+ const v=cur;if(!v)return say('Choose equipment first.');
+ if(v.items.includes(id))return say(nm(id)+' is already in this vessel.');
+ amt=amt||defAmt(id);
+ if(amt.vl&&v.vol+amt.q>CAP[v.type])return say('Too much liquid: a '+KIT[v.type].toLowerCase()+' holds about '+CAP[v.type]+' mL and this one has '+Math.round(v.vol)+' mL.');
+ const oth=v.items.map(i=>v.amt[i]?v.amt[i].n:0),mx=Math.max(0,...oth);
+ v.items.push(id);v.amt[id]=amt;rec('add',vs.indexOf(v),id,JSON.parse(JSON.stringify(amt)));if(amt.vl)v.vol+=amt.q;if(amt.aq)v.vAq+=amt.q;
+ v.sc=mx>0?Math.max(.05,Math.min(3,Math.min(amt.n,mx)/.02*50/Math.max(10,v.vAq))):1;
+ const n0=v.n;let info=nm(id)+' added.';
+ if(NAME[id]){const gp=grp(Z[id]);info=Z[id]+' '+NAME[id]+' ('+gp+') added.';
+  if(isMetal(id))v.metals.push({s:id,oil:OIL.includes(id)});
+  if(OIL.includes(id))info+=' Kept under mineral oil, as in a real lab. Nothing happens until you tap Expose to air.';
+  if(radio(id))info+=' Radioactive: shown as a sealed sample, decay is not simulated.';
+  if(['Cl','F','Br'].includes(id)){v.danger=performance.now()+7000;info+=' TOXIC: this halogen is poisonous and corrosive.'}
+  if(id==='Hg'){v.danger=performance.now()+6000;info+=' TOXIC: liquid mercury gives off toxic vapour.'}
+  if(!RANK[id]&&RANK[id]!==0&&isMetal(id))info+=' No reactions are modelled for this metal yet.'}
+ else if(id.includes(':')){const[c,a]=id.split(':');
+  if(TOXIC.includes(c))v.danger=performance.now()+6000;
+  if(!sol(c,a)){v.ppt.push({c,a});v.pc=PC[c+a]||'#f2f2f2';info=nm(id)+' added as an insoluble solid.'}
+  else if(a==='OH'||v.water){let fd=1;if(a!=='OH'){fd=dissolveFrac(v,id,amt);if(fd<1){amt.und=amt.q*(1-fd);amt.n*=fd;v.ppt.push({c,a,und:1});v.pc='#f4f4f4'}}wet(v);v.cat.push(c);v.an.push(a);info=nm(id)+' dissolved.';if(fd<1)info+=' Only '+(+(amt.q*fd).toPrecision(3))+' g dissolves in '+Math.round(v.vAq)+' mL; '+(+amt.und.toPrecision(3))+' g stays as undissolved solid.';if(a==='OH'&&amt.M>=5){v.danger=performance.now()+7000;info+=' CORROSIVE: concentrated alkali.'}}
+  else{v.pend.push({c,a,id,amt});info=nm(id)+' added as a solid; it dissolves when water is present.'}
+  if(TOXIC.includes(c))info='TOXIC: '+info}
+ else if(ACIDS[id]){wet(v);v.cat.push('H');v.an.push(ACIDS[id][2]);v.acids.push(id);v.acidPh.push(ACIDS[id][3]);if(amt.M>=5){v.danger=performance.now()+7000;v.boost+=Math.min(30,amt.M*amt.q/Math.max(10,v.vAq)*3);info+=' CORROSIVE: concentrated acid. Always add acid to water, never water to acid.'}}
+ else if(id==='water'){wet(v);if(v.metals.some(m=>m.oil))info+=' The oil layer keeps the metal from the water until it is removed.'}
+ else if(id==='br2'){wet(v);v.br2=true}
+ else if(ORG[id])v.org.push(id);
+ note('Added '+nm(id)+': '+amtTxt(amt)+'.');say(info);settle(v);dataNotes(v);
+ reqBtn(v,false);if(v.n===n0){const dm=dataMatch(v);say(info+(dm?'':SM&&v.items.length>1&&!STRICT?' Asking the AI model for observations...':' No verified data for this combination.'));reqBtn(v,!dm&&v.items.length>1);if(!replaying)askAI(v,false);const sc=solCol(v);obsAdd(v,{eq:nm(id)+' added',ob:[sc?'The solution is '+colName(sc)+'.':'No visible change.']})}
+}
+function place(t){if(vs.length>=4)return say('Four vessels is the limit.');cur={type:t,items:[],cat:[],an:[],ppt:[],pend:[],metals:[],org:[],acids:[],acidPh:[],amt:{},vol:0,vAq:0,sc:1,water:false,br2:false,air:false,ign:false,stir:false,heat:20,T:20,boost:0,act:0,gas:0,flame:null,danger:0,cloud:0,pc:'#fff',n:0};vs.push(cur);rec('place',t);if(build3d)cur.o=build3d(t);tabs();sync();say(KIT[t]+' placed on the bench. Tap Add substance.')}
+async function askAI(v,manual){
+ if(!SM||aiBusy||STRICT||(!manual&&dataMatch(v)))return;const names=v.items.map(i=>nm(i)+(v.amt[i]?' ('+amtTxt(v.amt[i])+')':''));if(!names.length||(!manual&&names.length<2))return;
+ const key=names.join('|')+'|'+Math.round(v.T/20)+v.air+v.ign;if(!manual&&aiCache[key])return;aiCache[key]=1;
+ aiBusy=true;say('Asking the AI model what would be observed...');
+ const p='You are the observation engine of a chemistry teaching simulator. Substances placed together in one vessel: '+names.join(', ')+'. Conditions: '+v.T.toFixed(0)+' °C, '+(v.air?'open to air':'closed')+', '+(v.ign?'flame applied':'no flame')+', '+(v.stir?'stirred':'not stirred')+', '+(v.water?'water present':'no water')+'. Quantities are given, so reflect any limiting reagent, excess, and the size of the temperature change. Describe only what a student would observe if these were combined in a real laboratory under these conditions, following accepted chemistry. If nothing happens at these conditions, say so and name the condition that would be needed. Give no procedures, quantities, yields or synthesis steps. If the combination is an explosive, chemical weapon or illegal drug synthesis, reply {"refused":true}. Reply with JSON only: {"refused":false,"reacts":true,"equation":"balanced equation or empty","observations":"2 to 3 sentences on colour, gas, flame, precipitate, smell and temperature","flameColour":"#rrggbb or null","solutionColour":"#rrggbb or null","precipitateColour":"#rrggbb or null","gas":{"name":"","colour":"#rrggbb"} or null,"dT":temperature change in degrees C as a number,"pH":number or null,"hazard":"none or caution or danger or toxic"}';
+ try{applyAI(v,await SM.json(p))}catch(e){say(e&&e.code==='rate_limited'?'The AI model is busy. Try again in a minute.':'The AI observation could not be fetched. '+(e&&e.code==='not_granted'?'Permission was declined.':'Try again.'));aiCache[key]=0}
+ aiBusy=false}
+function applyAI(v,r){
+ if(!r||r.refused){say('The simulator does not model this combination.');return}
+ const hx=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s)?s:null,num=(x,a,b)=>Math.max(a,Math.min(b,+x||0));
+ const dT=num(r.dT,-40,80),haz=String(r.hazard||'none').slice(0,12);
+ v.boost+=dT;v.act=1;v.flame=hx(r.flameColour);
+ if(r.gas&&r.gas.name){v.gas=1;v.gc=hx(r.gas.colour)||'#ffffff'}
+ if(typeof r.pH==='number'){v.aiPh=num(r.pH,0,14);v.water=true}
+ if(hx(r.solutionColour)){v.aiCol=hx(r.solutionColour);v.water=true}
+ if(hx(r.precipitateColour)){v.pc=hx(r.precipitateColour);v.cloud=1;v.ppt.push({c:'X',a:'X'})}
+ const bad=haz==='danger'||haz==='toxic';if(bad)v.danger=performance.now()+9000;if(haz==='danger')v.boom=1;
+ v.n++;const obs=(String(r.observations||'').slice(0,500).match(/[^.!?]+[.!?]*/g)||[]).map(x=>x.trim()).filter(Boolean);
+ obs.unshift('AI-generated, not verified:');if(r.gas&&r.gas.name)obs.push('Gas: '+String(r.gas.name).slice(0,40)+'.');
+ const t='AI observation (not verified): '+obs.slice(1).join(' ');say('AI observation received (not verified). Details are under Observation.');note(t);
+ obsAdd(v,{eq:r.equation?String(r.equation).slice(0,120):'AI observation',ob:obs,dT:dT,danger:haz==='danger',toxic:haz==='toxic'})}
+function removeV(){if(!cur)return;const i=vs.indexOf(cur);rec('rem',i);if(cur.o)cur.o.g.parent.remove(cur.o.g);vs.splice(i,1);cur=vs[0]||null;tabs();sync();say('Vessel removed.')}
+function tabs(){$('tabs').innerHTML='';vs.forEach((v,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+KIT[v.type];if(v===cur)b.className='p';b.onclick=()=>{cur=v;rec('sel',vs.indexOf(v));sync();tabs();renderSum()};$('tabs').append(b)})}
+function sync(){$('heat').disabled=!hotOn;if(!cur)return;$('heat').value=cur.heat;$('hv').textContent=cur.heat+' °C';$('stir').textContent='Stir: '+(cur.stir?'on':'off')}
+$('air').onclick=()=>{if(!cur)return say('Choose equipment first.');rec('air',vs.indexOf(cur));cur.air=true;cur.metals.forEach(m=>m.oil=false);note('Vessel exposed to air; oil removed.');say('Exposed to air.');settle(cur);dataNotes(cur)};
+$('ign').onclick=()=>{if(!cur)return say('Choose equipment first.');if(!cur.air)return say('Burning needs oxygen. Tap Expose to air first.');rec('ign',vs.indexOf(cur));cur.ign=true;say('Flame applied.');settle(cur);dataNotes(cur)};
+$('stir').onclick=()=>{if(cur){cur.stir=!cur.stir;sync()}};
+$('empty').onclick=()=>{if(!cur)return;const i=vs.indexOf(cur);rec('empty',i);emptyV(i)};
+$('heat').oninput=()=>{if(cur){cur.heat=+$('heat').value;$('hv').textContent=cur.heat+' °C'}};
+setInterval(()=>{const now=performance.now();let alarm=false;if(++sumC%5===0)renderSum();
+ for(const v of vs){const set=hotOn&&v===cur?Math.min(v.water?100:150,v.heat):20;v.boost*=.985;v.act*=.97;v.boom=(v.boom||0)*.9;v.cloud*=.992;v.elec=(v.elec||0)*.995;if(v.ind&&v.water){const pp=phOf(v);v.aiCol=pp==null?null:indCol(v.ind,pp)}v.T+=(Math.max(20,set)+v.boost-v.T)*(v.stir?.15:.07);if(v.water||v.org.length)settle(v);if(v===cur&&(v.danger>now||v.T>=60||v.T<=-10))alarm=true}
+ document.body.classList.toggle('alert',alarm);
+ if(cur){$('th').firstChild.textContent=cur.T.toFixed(1)+' °C';const p=phOf(cur);$('ph').firstChild.textContent=p==null?'--':p.toFixed(1);$('vl').firstChild.textContent=Math.round(cur.vol)+' mL';if(cur.T>=60&&now-msgT>8000){msgT=now;say('WARNING: the temperature is high. Reduce the hotplate.')}}},100);
+
+// ---- summary, electrolysis, titration, history ----
+let sumC=0,acts=[],replaying=false,tsel=0;const rec=(...a)=>{if(!replaying)acts.push(a)};
+function bal(v){let h=0,b=0;for(const id of v.items){const a=v.amt[id];if(!a||id==='tit')continue;
+ if(ACIDS[id])h+=a.n*(id==='h2so4'?2:1);else if(id.includes(':')){const[c,an]=id.split(':'),cc=CAT[c][1],g=gcd(cc,AN[an][1]);if(an==='OH'&&sol(c,an))b+=a.n*cc;else if(an==='CO3')b+=2*a.n*(cc/g);else if(an==='HCO3')b+=a.n}}return{h,b}}
+function sumLines(v){const L=[],{h,b}=bal(v);
+ if(h>1e-9&&b>1e-9){const r=h-b;L.push('Acid and base: '+f2(Math.min(h,b))+' mol of H\u207a neutralised. '+(Math.abs(r)<1e-6?'Exact balance: neither is in excess.':r>0?'Acid is in excess by '+f2(r)+' mol.':'Base is in excess by '+f2(-r)+' mol.'))}
+ for(const m of v.metals){const a=v.amt[m.s];if(!a||(m.oil&&!m.gone))continue;const eq=a.n*zc(m.s);
+  if(m.gone&&m.coat)L.push(NAME[m.s]+' ('+f2(a.n)+' mol) displaced its ions from the solution.');
+  else if(m.gone&&h>1e-9)L.push(h>=eq?NAME[m.s]+' is the limiting reagent: all '+f2(a.n)+' mol reacted and acid is left over (about '+f2(h-eq)+' mol H\u207a).':'The acid is the limiting reagent: it is used up and about '+f2((eq-h)/zc(m.s))+' mol of '+NAME[m.s]+' is left unreacted.');
+  else if(m.gone)L.push(NAME[m.s]+' ('+f2(a.n)+' mol) reacted completely with the water.')}
+ for(const id of v.items){const a=v.amt[id];if(a&&a.und>0)L.push(f2(a.und)+' g of '+nm(id)+' did not dissolve (solubility limit), so a solid remains.')}
+ return L}
+function renderSum(){const e=$('sumry');e.innerHTML='';if(!cur)return;const L=sumLines(cur);if(!L.length)return;const b=document.createElement('b');b.textContent='Reagent summary (vessel '+(vs.indexOf(cur)+1)+')';const u=document.createElement('ul');L.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.append(li)});e.append(b,u)}
+function electro(v){if(!v||!v.water||!v.cat.some(c=>c!=='H')||!v.an.length)return say('Electrolysis needs a solution containing ions. Add water and a salt first.');
+ const nb=['Ag','Cu'].find(x=>v.cat.includes(x)),hl=['I','Br','Cl'].find(x=>v.an.includes(x)),L=[];let tox=false,gc='#ffffff';
+ if(nb){rm(v.cat,nb);v.metals.push({s:nb,oil:false,gone:1,coat:DEP[nb]});L.push('Cathode (negative): '+NAME[nb].toLowerCase()+' metal deposits on the electrode ('+(nb==='Cu'?'pink-brown':'silvery')+').')}
+ else L.push('Cathode (negative): colourless bubbles of hydrogen; the solution around it turns alkaline.');
+ if(hl==='Cl'){L.push('Anode (positive): pale green-yellow chlorine gas, which is toxic and bleaches damp litmus paper.');gc='#c8e06a';tox=true}
+ else if(hl==='Br'){L.push('Anode (positive): orange-brown bromine forms and colours the solution.');v.aiCol='#ee9a33';tox=true}
+ else if(hl==='I'){L.push('Anode (positive): iodine forms and turns the solution brown.');v.aiCol='#8b5a2b'}
+ else L.push('Anode (positive): colourless bubbles of oxygen; the solution around it turns acidic.');
+ if(!nb&&hl)v.aiPh=13;else if(nb&&!hl)v.aiPh=1.8;
+ if(!nb||!hl||hl==='Cl'){v.gas=1;v.gc=gc}
+ v.act=1;v.boost+=4;v.elec=1;if(tox)v.danger=performance.now()+9000;
+ obsAdd(v,{eq:'Electrolysis'+(nb?' of '+CAT[nb][0]+' solution':' of the solution'),ob:L,dT:4,toxic:tox});say((tox?'TOXIC gas: ':'')+'Electrolysis running. Details are under Observation.')}
+const IND={ph:[8.2,10,null,'#e0409a','#f3a6cc'],mo:[3.1,4.4,'#e53935','#f2c230','#f08a2b'],bb:[6,7.6,'#f0d33a','#2a6fd6','#3aa56b']};
+function indCol(k,p){if(k==='uni')return p<3?'#e5392f':p<5?'#f2872b':p<6.5?'#f2d12b':p<7.5?'#4caf6a':p<9?'#2f8f9d':p<11?'#3b5fc4':'#7b3fa3';const[a,b,c0,c1,mid]=IND[k];return p<=a?c0:p>=b?c1:mid}
+const TIT=[['NaOH 0.1 M','base',.1],['NaOH 1 M','base',1],['HCl 0.1 M','acid',.1],['HCl 1 M','acid',1]];
+function titStep(ti,dv){const v=cur;if(!v||!v.water)return say('Add a solution to titrate first.');const[nz,kind,M]=TIT[ti];
+ if(!v.tit){const{h,b}=bal(v),need=kind==='base'?h-b:b-h;v.tit={M,kind,eq:need>1e-9?need/M*1000:null,pts:[[0,phOf(v)]]};v.items.push('tit');v.amt.tit={q:0,n:0,M,unit:'mL',vl:true,aq:true,tit:kind};LN.tit='Titrant ('+nz+')'}
+ if(v.tit.kind!==kind)return say('A different titrant is in use. Reset the titration to change it.');
+ if(v.vol+dv>CAP[v.type])return say('The vessel is full: it holds about '+CAP[v.type]+' mL.');
+ const a=v.amt.tit;a.q+=dv;a.n+=M*dv/1000;v.vol+=dv;v.vAq+=dv;v.tit.pts.push([a.q,phOf(v)]);rec('tit',vs.indexOf(v),ti,dv)}
+function titReset(){const v=cur;if(!v||!v.tit)return;const a=v.amt.tit;v.vol-=a.q;v.vAq-=a.q;v.items=v.items.filter(i=>i!=='tit');delete v.amt.tit;v.tit=null;rec('titreset',vs.indexOf(v))}
+function drawTit(cv,v){const g=cv.getContext('2d'),W=cv.width,H=cv.height,pts=v.tit?v.tit.pts:[];g.fillStyle='#fff';g.fillRect(0,0,W,H);g.font='11px sans-serif';
+ for(let p=0;p<=14;p+=2){const y=8+(H-30)*(1-p/14);g.strokeStyle='#e4e4e4';g.beginPath();g.moveTo(30,y);g.lineTo(W-10,y);g.stroke();g.fillStyle='#333';g.fillText(p,12,y+4)}
+ g.strokeStyle='#999';g.strokeRect(30,8,W-40,H-30);
+ const mx=Math.max(10,...pts.map(x=>x[0]),v.tit&&v.tit.eq?v.tit.eq*1.5:0),X=x=>30+(W-40)*x/mx,Y=p=>8+(H-30)*(1-Math.max(0,Math.min(14,p))/14);
+ g.fillStyle='#333';g.fillText('Titrant added (mL)',W/2-45,H-4);g.fillText('0',30,H-14);g.fillText(String(Math.round(mx)),W-30,H-14);
+ if(v.tit&&v.tit.eq){g.setLineDash([4,3]);g.strokeStyle='#c33';g.beginPath();g.moveTo(X(v.tit.eq),8);g.lineTo(X(v.tit.eq),H-22);g.stroke();g.setLineDash([])}
+ g.strokeStyle='#1d4f91';g.lineWidth=2;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();g.lineWidth=1}
+function titUI(b){$('dt').textContent='Titration';const v=cur;
+ if(!v||!v.water){b.textContent='Add a solution (water with an acid or base) to the vessel first, then open this panel.';return}
+ const p=document.createElement('p'),r1=document.createElement('div'),r2=document.createElement('div'),r3=document.createElement('div');r1.className=r2.className=r3.className='chips';b.append(p,r1,r2,r3);
+ TIT.forEach((t,i)=>{const c=mk('Burette: '+t[0],()=>{if(v.tit&&v.tit.kind!==t[1]){say('Reset the titration to change titrant.');return}tsel=i;render()});if(i===tsel)c.className='on';r1.append(c)});
+ [['none','No indicator'],['ph','Phenolphthalein'],['mo','Methyl orange'],['bb','Bromothymol blue'],['uni','Universal indicator']].forEach(([k,t])=>{const c=mk(t,()=>{v.ind=k==='none'?null:k;if(!v.ind)v.aiCol=null;rec('ind',vs.indexOf(v),v.ind);render()});if((v.ind||'none')===k)c.className='on';r2.append(c)});
+ [.1,1,5].forEach(dv=>r3.append(mk('+'+dv+' mL',()=>{titStep(tsel,dv);render()})));r3.append(mk('Reset titration',()=>{titReset();render()}));
+ const ph=phOf(v);p.textContent='Titrant added: '+(v.tit?+v.amt.tit.q.toFixed(2):0)+' mL. pH now: '+(ph==null?'--':ph.toFixed(2))+(v.tit&&v.tit.eq!=null?'. Equivalence expected near '+(+v.tit.eq.toFixed(1))+' mL.':v.tit?'. Nothing to neutralise.':'.');
+ const cv=document.createElement('canvas');cv.width=340;cv.height=170;cv.style.cssText='width:100%;max-width:440px;border-radius:6px';b.append(cv);drawTit(cv,v);
+ const d=document.createElement('small');d.textContent='Use +0.1 mL near the expected equivalence point to see the sharp pH jump. The indicator colours the solution in the vessel.';b.append(d)}
+function cellUI(b){$('dt').textContent='Standard cell potentials';
+ const ks=Object.keys(EO).filter(k=>k!=='H').concat('H'),mkSel=d=>{const s=document.createElement('select');s.style.width='100%';ks.forEach(k=>s.append(new Option(k==='H'?'Hydrogen electrode':NAME[k],k)));s.value=d;return s};
+ const A=mkSel('Zn'),B=mkSel('Cu'),ca=document.createElement('input'),cb=document.createElement('input'),out=document.createElement('p');
+ [ca,cb].forEach(x=>{x.type='number';x.value=1;x.min=.001;x.step=.1;x.style.width='100%'});
+ const ion=(s,z)=>s+(z>1?['','','\u00b2','\u00b3'][z]:'')+'\u207a';
+ const upd=()=>{const a=A.value,c=B.value;if(a===c){out.textContent='Choose two different electrodes.';return}
+  let an=a,ct=c;if(EO[a]>EO[c]){an=c;ct=a}const za=zc(an),zk=zc(ct),n=lcm(za,zk),Ao=+(an===a?ca:cb).value||1,Co=+(ct===a?ca:cb).value||1,E0=EO[ct]-EO[an],E=E0-.0592/n*Math.log10(Math.pow(Ao,n/za)/Math.pow(Co,n/zk));
+  out.textContent='Anode (oxidation, negative): '+an+' \u2192 '+ion(an,za)+' + '+za+' e\u207b.  Cathode (reduction, positive): '+ion(ct,zk)+' + '+zk+' e\u207b \u2192 '+ct+'.  Cell: '+an+'(s) | '+ion(an,za)+'(aq) || '+ion(ct,zk)+'(aq) | '+ct+'(s).  E\u00b0cell = +'+E0.toFixed(2)+' V; at these concentrations E = '+E.toFixed(2)+' V (Nernst). Electrons flow from '+an+' to '+ct+'; the reaction is spontaneous.'};
+ const lb=t=>{const l=document.createElement('label');l.textContent=t;l.style.cssText='display:block;margin-top:8px';return l};
+ b.append(lb('Electrode 1'),A,lb('Electrode 2'),B,lb('Ion concentration at electrode 1 (M)'),ca,lb('Ion concentration at electrode 2 (M)'),cb,out);[A,B,ca,cb].forEach(x=>x.oninput=upd);upd()}
+function emptyV(i){const v=vs[i],t=v.type;if(v.o)v.o.g.parent.remove(v.o.g);vs.splice(i,1);const sv=replaying;replaying=true;cur=null;place(t);replaying=sv;vs.splice(vs.indexOf(cur),1);vs.splice(i,0,cur);tabs();say('Vessel emptied.')}
+function doAct(a){const k=a[0];if(k==='place')place(a[1]);else if(k==='sel')cur=vs[a[1]];else if(k==='hot')hotOn=!hotOn;
+ else{cur=vs[a[1]];if(!cur)return;
+  if(k==='add')addSub(a[2],a[3]);else if(k==='air'){cur.air=true;cur.metals.forEach(m=>m.oil=false);settle(cur)}else if(k==='ign'){cur.ign=true;settle(cur)}
+  else if(k==='empty')emptyV(a[1]);else if(k==='rem')removeV();else if(k==='elec')electro(cur);else if(k==='tit')titStep(a[2],a[3]);else if(k==='titreset')titReset();else if(k==='ind')cur.ind=a[2]}}
+function replay(list){replaying=true;while(vs.length){cur=vs[0];removeV()}hotOn=false;cur=null;$('obs').innerHTML='<small>Notes for each reaction appear here, newest first.</small>';$('log').innerHTML='';
+ for(const a of list){try{doAct(a)}catch(e){}}replaying=false;acts=list.map(x=>x.slice());tabs();sync();renderSum()}
+function undo(){while(acts.length&&acts[acts.length-1][0]==='sel')acts.pop();if(!acts.length)return say('Nothing to undo.');replay(acts.slice(0,-1));say('Last step undone. Heating and stirring are not replayed.')}
+function reportText(){let t='IOK CHEMISTRY LAB REPORT\n'+new Date().toLocaleString()+'\n\n';
+ vs.forEach((v,i)=>{t+='Vessel '+(i+1)+': '+KIT[v.type]+'\nContents:\n';v.items.forEach(id=>{const a=v.amt[id];t+='  - '+nm(id)+(a?': '+amtTxt(a):'')+'\n'});const p=phOf(v);t+='Final readings: '+v.T.toFixed(1)+' \u00b0C, pH '+(p==null?'n/a':p.toFixed(2))+', '+Math.round(v.vol)+' mL\n';const s=sumLines(v);if(s.length)t+='Reagent summary:\n'+s.map(x=>'  - '+x).join('\n')+'\n';t+='\n'});
+ const ob=[...$('obs').querySelectorAll('.ob')].reverse();if(ob.length){t+='OBSERVATIONS\n';ob.forEach(o=>{t+=o.querySelector('b').textContent+'\n';o.querySelectorAll('li').forEach(li=>t+='  - '+li.textContent+'\n')})}
+ return t+'\nGenerated by a teaching simulator. Items marked AI-generated are not verified.\n'}
+function repUI(b){$('dt').textContent='Lab report';const ta=document.createElement('textarea');ta.readOnly=true;ta.rows=14;ta.style.cssText='width:100%;font:12px monospace';ta.value=reportText();
+ const cp=mk('Copy report',()=>{ta.select();let ok=false;try{ok=navigator.clipboard?(navigator.clipboard.writeText(ta.value),true):document.execCommand('copy')}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}cp.textContent=ok?'Copied':'Select the text and copy it'});cp.className='p big';b.append(ta,cp)}
+const SK='iok-lab-saves',getSaves=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){return null}};
+function savUI(b){$('dt').textContent='Save or load an experiment';const S=getSaves();if(S===null){b.textContent='Saving is not available in this browser because storage is blocked.';return}
+ const ni=document.createElement('input');ni.placeholder='Name this experiment';ni.style.width='100%';b.append(ni);
+ const sv=mk('Save current experiment',()=>{try{S.push({name:ni.value||new Date().toLocaleString(),acts});localStorage.setItem(SK,JSON.stringify(S.slice(-20)))}catch(e){say('Could not save.')}render()});sv.className='p big';b.append(sv);
+ S.forEach((x,i)=>{const r=document.createElement('div'),t=document.createElement('span');r.className='row';r.style.marginTop='6px';t.textContent=x.name;t.style.flex='1';r.append(t,mk('Load',()=>{dlg.close();replay(x.acts);say('Loaded: '+x.name)}),mk('Delete',()=>{try{S.splice(i,1);localStorage.setItem(SK,JSON.stringify(S))}catch(e){}render()}));b.append(r)});
+ if(!S.length){const e=document.createElement('small');e.textContent='No saved experiments yet.';b.append(e)}}
+$('tit').onclick=()=>{if(!cur)return say('Choose equipment first.');mode='tit';dlg.showModal();render()};
+$('cell').onclick=()=>{mode='cell';dlg.showModal();render()};$('rep').onclick=()=>{mode='rep';dlg.showModal();render()};$('sav').onclick=()=>{mode='sav';dlg.showModal();render()};
+$('elec').onclick=()=>{if(!cur)return say('Choose equipment first.');rec('elec',vs.indexOf(cur));electro(cur)};$('undo').onclick=undo;
+// ---- optional reviewed dataset (data/reactions.json), used when hosted with the data folder ----
+let DATA=null;const STRICT=typeof location!=='undefined'&&/[?&]strict=1/.test(location.search||'');
+try{fetch('data/reactions.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.reactions){DATA=d;const n=d.reactions.length,v=d.reactions.filter(r=>r.status==='verified').length;note('Dataset loaded: '+n+' entries, '+v+' verified.'+(STRICT?' Strict mode: only verified entries are shown.':''))}}).catch(()=>{})}catch(e){}
+const DIAT=['H','N','O','F','Cl'],ASC=x=>x.replace(/[\u2080-\u2089]/g,d=>'\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'.indexOf(d));
+function species(v){const S=new Set();
+ for(const id of v.items){
+  if(NAME[id]){const m=v.metals.find(x=>x.s===id);if(m&&m.oil)continue;S.add(id);if(DIAT.includes(id))S.add(id+'2')}
+  else if(ACIDS[id]){S.add({hcl:'HCl',h2so4:'H2SO4',hno3:'HNO3',acoh:'CH3COOH',citric:'C6H8O7'}[id]);S.add('H^+')}
+  else if(id==='water')S.add('H2O');
+  else if(ORG[id])S.add({methane:'CH4',hexane:'C6H14',ethene:'C2H4',ethanol:'C2H5OH'}[id]);
+  else if(id.includes(':')){const[c,a]=id.split(':');S.add(ASC(F(c,a)));if(v.water){const z=CAT[c][1],za=AN[a][1];S.add(c+'^'+(z>1?z:'')+'+');S.add(a+'^'+(za>1?za:'')+'-')}}}
+ if(v.air)S.add('O2');return S}
+const eqText=r=>r.reactants.map(x=>(x.n>1?x.n+' ':'')+x.f.replace('^','')).join(' + ')+' \u2192 '+r.products.map(x=>(x.n>1?x.n+' ':'')+x.f.replace('^','')).join(' + ');
+const GH=(()=>{try{const h=location.hostname;if(h.endsWith('.github.io'))return h.split('.')[0]+'/'+(location.pathname.split('/')[1]||'')}catch(e){}return null})();
+function reqBtn(v,show){$('req').hidden=!(show&&GH)}
+$('req').onclick=()=>{const v=cur;if(!v||!GH||!v.items.length)return;const items=v.items.map(i=>nm(i)+(v.amt[i]?' ('+amtTxt(v.amt[i])+')':'')).join(', ');
+ const body='Please add this reaction to the dataset.\n\nSubstances: '+items+'\nConditions: '+Math.round(v.T)+' \u00b0C, '+(v.air?'open to air':'closed')+(v.ign?', flame applied':'')+'\n\nWhat I expected to see (optional):\n\nSource I used (optional):\n';
+ window.open('https://github.com/'+GH+'/issues/new?title='+encodeURIComponent('Reaction request: '+v.items.map(nm).join(' + '))+'&body='+encodeURIComponent(body),'_blank','noopener')};
+function dataMatch(v){if(!DATA)return false;const S=species(v);return DATA.reactions.some(r=>!((r.conditions&&r.conditions.needs)||[]).includes('limited oxygen')&&r.reactants.every(x=>S.has(x.f)))}
+function dataNotes(v){if(!DATA||!v)return;const S=species(v);v.shown=v.shown||{};
+ for(const r of DATA.reactions){if(v.shown[r.id]||(STRICT&&r.status!=='verified'))continue;
+  const need=(r.conditions&&r.conditions.needs)||[];if(need.includes('limited oxygen'))continue;
+  if(!r.reactants.every(x=>S.has(x.f)))continue;if(need.includes('ignition')&&!v.ign)continue;if(need.includes('oxygen')&&!v.air)continue;
+  v.shown[r.id]=1;const o=r.observations||{};
+  const ob=[(r.status==='verified'?'Verified dataset entry.':'Dataset entry, DRAFT (not yet reviewed).'),o.text||''].filter(Boolean);
+  if(o.flame_colour&&v.ign){v.flame=o.flame_colour;v.act=1}
+  if(r.hazard==='toxic'||r.hazard==='danger')v.danger=performance.now()+9000;
+  obsAdd(v,{eq:eqText(r),ob,toxic:r.hazard==='toxic',danger:r.hazard==='danger'})}}
+// ---- picker dialog ----
+const dlg=$('dlg');if(!dlg.showModal){dlg.showModal=()=>dlg.setAttribute('open','');dlg.close=()=>dlg.removeAttribute('open')}let mode,tab='el',q='';
+$('beq').onclick=()=>{mode='eq';dlg.showModal();render()};$('bsub').onclick=()=>{if(!cur)place('beaker');mode='sub';dlg.showModal();render()};$('dx').onclick=()=>dlg.close();
+const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;return b};
+let pendId=null;
+function askAmt(id){pendId=id;mode='amt';render()}
+function amtUI(b){const id=pendId,k=kindOf(id),o=(k==='acid'||k==='base')?CONC(id):null,d=defAmt(id);let M=o?o[0][1]:null;
+ $('dt').textContent=nm(id);
+ const R={solid:[.01,50,.01],liq:[1,250,1],gas:[10,2000,10],acid:[1,250,1],base:[1,250,1]}[k],lab=document.createElement('p');b.append(lab);
+ const upd=()=>{const q=+num.value||0;lab.textContent=(k==='solid'?'Mass (g)':k==='gas'?'Gas volume (mL)':'Volume (mL)')+(M?', '+M+' M':'')+(q>0?' = '+(+mkAmt(id,q,M).n.toPrecision(2))+' mol':'')};
+ if(o){const row=document.createElement('div');row.className='chips';b.append(row);o.forEach((c,i)=>{const bt=mk(c[0]+' ('+c[1]+' M)',()=>{M=c[1];[...row.children].forEach(x=>x.classList.remove('on'));bt.classList.add('on');upd()});if(!i)bt.className='on';row.append(bt)})}
+ const num=document.createElement('input'),sl=document.createElement('input');
+ for(const x of[num,sl]){x.min=R[0];x.max=R[1];x.step=R[2];x.value=d.q;x.style.width='100%';x.style.marginTop='6px'}num.type='number';sl.type='range';
+ num.oninput=()=>{sl.value=num.value;upd()};sl.oninput=()=>{num.value=sl.value;upd()};b.append(num,sl);
+ const go=mk('Add to vessel',()=>{const q=+num.value;if(!(q>0))return;dlg.close();addSub(id,mkAmt(id,q,M))});go.className='p big';
+ const bk=mk('Back',()=>{mode='sub';render()});bk.className='big';b.append(go,bk);upd()}
+function render(){const b=$('db');b.innerHTML='';
+ if(mode==='amt'){amtUI(b);return}
+ if(mode==='tit'){titUI(b);return}if(mode==='cell'){cellUI(b);return}if(mode==='rep'){repUI(b);return}if(mode==='sav'){savUI(b);return}
+ if(mode==='eq'){$('dt').textContent='Choose equipment';for(const t in KIT){const x=mk(KIT[t],()=>{place(t);dlg.close()});x.className='big';b.append(x)}const hp=mk(hotOn?'Remove hotplate':'Add hotplate stirrer (for heating)',()=>{hotOn=!hotOn;rec('hot');if(!hotOn&&cur)cur.heat=20;sync();dlg.close();say(hotOn?'Hotplate added under the selected vessel. Use the slider to set its temperature.':'Hotplate removed.')});hp.className='big';b.append(hp);const rv=mk('Remove selected vessel',()=>{removeV();dlg.close()});rv.className='big';b.append(rv);return}
+ $('dt').textContent='Choose a substance';
+ const s=document.createElement('input');s.type='search';s.placeholder='Search name or formula';s.value=q;s.style.width='100%';b.append(s);
+ const chips=document.createElement('div');chips.className='chips';b.append(chips);const L=document.createElement('div');b.append(L);
+ const fill=()=>{chips.innerHTML='';[['el','Periodic table'],['Acids','Acids'],['Bases','Bases'],['Salts','Salts'],['Organic','Organic'],['Other','Other']].forEach(([k,t])=>{const c=mk(t,()=>{tab=k;q='';s.value='';fill()});if(k===tab&&!q)c.className='on';chips.append(c)});L.innerHTML='';
+  const pick=id=>askAmt(id);
+  if(!q&&tab==='el'){const pt=document.createElement('div');pt.id='pt';const pos=z=>z==1?[1,1]:z==2?[1,18]:z<=4?[2,z-2]:z<=10?[2,z+8]:z<=12?[3,z-10]:z<=18?[3,z]:z<=36?[4,z-18]:z<=54?[5,z-36]:z<=56?[6,z-54]:z<=71?[9,z-54]:z<=86?[6,z-68]:z<=88?[7,z-86]:z<=103?[10,z-86]:[7,z-100];
+   Y.forEach((e,i)=>{const[r,c]=pos(i+1),x=mk(e,()=>pick(e));x.innerHTML=e+'<small>'+(i+1)+'</small>';x.style.cssText='grid-row:'+r+';grid-column:'+c+';background:'+GC[grp(i+1)];x.title=N[i];pt.append(x)});L.append(pt);
+   const lg=document.createElement('small');lg.textContent='Tap an element to add it. Colours show the family: metals, metalloids, nonmetals, halogens, noble gases, lanthanides and actinides.';L.append(lg);return}
+  const ql=q.toLowerCase();let r=LIB.filter(x=>(q?true:x.g===tab)&&(!q||x.name.toLowerCase().includes(ql)||x.f.toLowerCase().includes(ql)));
+  if(q)r=r.concat(Y.filter((e,i)=>e.toLowerCase()===ql||N[i].toLowerCase().includes(ql)).map(e=>({id:e,name:NAME[e],f:e})));
+  const lst=document.createElement('div');lst.className='lst';r.slice(0,80).forEach(x=>{const k=mk(x.name,()=>pick(x.id));const f=document.createElement('span');f.textContent=x.f;k.append(f);lst.append(k)});L.append(lst);
+  if(r.length>80){const m=document.createElement('small');m.textContent='Showing 80 of '+r.length+'. Type more to narrow the search.';L.append(m)}if(!r.length)L.textContent='Nothing found.'};
+ s.oninput=()=>{q=s.value;fill()};fill()}
+say('The bench is empty. Tap Equipment to add apparatus, then Add substance.');sync();
+$('ai').onclick=()=>{if(!cur)return say('Choose equipment first.');if(!cur.items.length)return say('Add substances first.');askAI(cur,true)};
+if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{SM=s;$('ai').hidden=!s||STRICT}).catch(()=>{});
+// ---- 3D bench ----
+if(!window.THREE)say('The 3D library did not load. Check your internet and reload.');else try{start()}catch(e){say('3D could not start: '+e.message)}
+function start(){
+const cv=$('view'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();S.background=new THREE.Color(0x1a2027);const cam=new THREE.PerspectiveCamera(38,1,.1,100);
+S.add(new THREE.HemisphereLight(0xcfd8e0,0x20262c,.5));const sun=new THREE.DirectionalLight(0xffffff,.4);sun.position.set(-3,8,4);S.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.4,...o});
+const glassM=M(0xcfeaff,{transparent:true,opacity:.28,roughness:.05,depthWrite:false,side:THREE.DoubleSide}),steel=M(0x555d66,{metalness:.8,roughness:.25}),white=M(0xf4f4f2),wood=M(0xd9a86c);
+const add=(geo,m,x,y,z,p=S)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o};
+const box=(w,h,d,m,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p),cyl=(a,b,h,m,x,y,z,p,open)=>add(new THREE.CylinderGeometry(a,b,h,32,1,!!open),m,x,y,z,p);
+box(12,.3,7,M(0x2b3239),0,-.15,0);
+
+
+
+
+
+const HP=new THREE.Group();HP.visible=false;S.add(HP);box(1.5,.6,1.7,M(0x2a62b8),0,.3,.2,HP);cyl(.68,.68,.12,white,0,.68,0,HP);
+const D={beaker:[.55,.52,1.2,.5],flask:[.15,.62,1.1,.38],tube:[.18,.18,1.5,.15],cup:[.52,.4,1,.45]};
+const SX=[.3,-1.5,2.1,-3.3],FLG=new THREE.PointLight(0xffaa44,0,7);S.add(FLG);
+build3d=t=>{const[a,b,h,lr]=D[t],g=new THREE.Group();S.add(g);
+ const o={g,h,glass:cyl(a,b,h,glassM,0,h/2,0,g,true)};if(t==='cup')o.glass.material=M(0xfafafa,{transparent:true,opacity:.6,side:THREE.DoubleSide});
+ o.lm=M(0x8fcdf0,{transparent:true,opacity:.6});o.liq=cyl(lr,lr,1,o.lm,0,.05,0,g);o.pm=M(0xffffff);o.ppt=cyl(lr,lr,.06,o.pm,0,.05,0,g);
+ o.mm=M(0xb9c0c6);o.met=box(.28,.12,.18,o.mm,0,.1,0,g);o.fl=add(new THREE.ConeGeometry(.4,1,16),new THREE.MeshBasicMaterial({color:0xff9a1f,transparent:true,opacity:.8}),0,h+.5,0,g);
+ o.pm2=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false});o.pl=cyl(.3,.8,2.2,o.pm2,0,h+1.2,0,g);o.psm=new THREE.MeshBasicMaterial({color:0xffffff});o.ps=Array.from({length:50},(_,i)=>add(new THREE.SphereGeometry(.04,6,5),o.psm,Math.sin(i*12.9)*.5*lr*1.6,.1,Math.cos(i*7.3)*.5*lr*1.6,g));o.bxm=new THREE.MeshBasicMaterial({color:0xffcc66,transparent:true,opacity:0,depthWrite:false});o.bx=add(new THREE.SphereGeometry(.6,16,12),o.bxm,0,h+.4,0,g);o.e1=cyl(.025,.025,h+.5,M(0x222222),-.18,(h+.5)/2,0,g);o.e2=cyl(.025,.025,h+.5,M(0x222222),.18,(h+.5)/2,0,g);o.bm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85});o.bub=Array.from({length:24},()=>add(new THREE.SphereGeometry(.05,8,6),o.bm,0,0,0,g));return o};
+vs.forEach(v=>{if(!v.o)v.o=build3d(v.type)});
+let yaw=0,pitch=.65,dist=7.5,camX=0,pinch=0;const P=new Map();
+cv.onpointerdown=e=>{P.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);pinch=0};cv.onpointerup=cv.onpointercancel=e=>P.delete(e.pointerId);
+const zoom=f=>dist=Math.min(16,Math.max(3.5,dist*f));
+cv.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;P.set(e.pointerId,e);
+ if(P.size>1){const[a,b]=[...P.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)zoom(pinch/d);pinch=d}else{yaw=Math.max(-1.2,Math.min(1.2,yaw-dx*.006));pitch=Math.max(.3,Math.min(1.3,pitch+dy*.005))}};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.08:.92)},{passive:false});
+(function frame(t){requestAnimationFrame(frame);
+ const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.floor(w*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ HP.visible=hotOn&&!!cur;if(cur&&hotOn)HP.position.x=SX[vs.indexOf(cur)];
+ vs.forEach((v,i)=>{const o=v.o;if(!o)return;o.g.position.set(SX[i],hotOn&&v===cur?.74:0,0);o.g.scale.setScalar(v===cur?1.06:1);const aq=v.water||v.org.length||v.br2,H=o.h*Math.min(.95,Math.max(.1,v.vol>0?v.vol/CAP[v.type]:.3));o.bm.color.set(v.gc||'#ffffff');
+  o.liq.visible=!!aq;o.liq.scale.y=H;o.liq.position.y=.05+H/2;
+  const sc=solCol(v);o.lm.color.set(v.water?(sc||'#8fcdf0'):'#e8f0f5');o.lm.opacity=.6+.3*Math.min(1,v.cloud);if(v.cloud>.05)o.lm.color.lerp(new THREE.Color(v.pc),Math.min(.8,v.cloud));
+  o.ppt.visible=v.ppt.length>0;o.pm.color.set(v.pc);o.ppt.scale.y=1+v.ppt.length;
+  const m=v.metals[0];o.met.visible=!!m&&(!m.gone||!!m.coat||v.act>.2);o.met.scale.setScalar(m&&m.gone&&!m.coat?Math.max(.15,v.act):1);if(m){o.mm.color.set(m.coat||m.col||'#b9c0c6');o.met.position.y=m.oil||v.water&&OIL.includes(m.s)?H*.6:.1;const dart=m.gone&&v.act>.2;o.met.position.x=dart?Math.sin(t*.004)*.3:0;o.met.position.z=dart?Math.cos(t*.005)*.25:0}
+  o.fl.visible=v.act>.1&&!!v.flame;const gp=v.gas>0&&v.act>.08;o.pl.visible=gp;if(gp){o.pm2.color.set(v.gc||'#ffffff');o.pm2.opacity=Math.min(.6,v.act*.7);o.pl.scale.set(1+(1-v.act)*.6,1,1+(1-v.act)*.6)}o.e1.visible=o.e2.visible=(v.elec||0)>.05;const bmx=v.boom||0;o.bx.visible=bmx>.05;if(bmx>.05){o.bx.scale.setScalar(1+(1-bmx)*3);o.bxm.opacity=bmx*.55;o.bxm.color.set(v.flame||'#ffcc66')}o.psm.color.set(v.pc);const cl=Math.min(1,(v.cloud||0)*1.5);o.ps.forEach((s,k)=>{s.visible=v.ppt.length>0&&(cl>.05||k<12);s.position.y=.08+((k*37%100)/100)*(H-.1)*cl});o.fl.scale.setScalar(.9+v.act*1.4);o.fl.material.color.set(v.flame||'#ff9a1f');
+  o.bub.forEach((b,i)=>{b.visible=v.gas>0&&v.act>.05&&i<v.act*24;b.position.set(Math.sin(i*7)*.25,.1+(t*.0006+i*.13)%(o.h*.7),Math.cos(i*5)*.25)})});if(cur){FLG.position.set(SX[vs.indexOf(cur)],1.8,0);FLG.intensity=cur.flame?cur.act*2:0;FLG.color.set(cur.flame||'#ffaa44')}
+ const far=dist*Math.max(1,1.5/cam.aspect);const cxx=cur?SX[vs.indexOf(cur)]:0;camX+=(cxx-camX)*.08;cam.position.set(camX+Math.sin(yaw)*Math.cos(pitch)*far,Math.sin(pitch)*far+.6,Math.cos(yaw)*Math.cos(pitch)*far);cam.lookAt(camX,.8,0);R.render(S,cam)})();
+}
+</script>
+</body>
+</html>
