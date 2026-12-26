@@ -1,0 +1,108 @@
+{
+ "note": "Standard classroom tests. All entries are DRAFT until a reviewer confirms them against a cited source.",
+ "gas_tests": [
+  {
+   "gas": "CO2",
+   "test": "Bubble through limewater",
+   "result": "Limewater turns cloudy (milky).",
+   "status": "draft"
+  },
+  {
+   "gas": "H2",
+   "test": "Hold a lit splint at the mouth of the tube",
+   "result": "A squeaky pop.",
+   "status": "draft"
+  },
+  {
+   "gas": "O2",
+   "test": "Insert a glowing splint",
+   "result": "The splint relights.",
+   "status": "draft"
+  },
+  {
+   "gas": "Cl2",
+   "test": "Hold damp blue litmus paper in the gas",
+   "result": "The paper bleaches to white. Chlorine is toxic.",
+   "status": "draft"
+  },
+  {
+   "gas": "NH3",
+   "test": "Hold damp red litmus paper in the gas",
+   "result": "The paper turns blue. Ammonia has a sharp smell.",
+   "status": "draft"
+  }
+ ],
+ "indicators": [
+  {
+   "name": "Phenolphthalein",
+   "range": [
+    8.2,
+    10.0
+   ],
+   "acid_colour": null,
+   "base_colour": "#e0409a",
+   "status": "draft"
+  },
+  {
+   "name": "Methyl orange",
+   "range": [
+    3.1,
+    4.4
+   ],
+   "acid_colour": "#e53935",
+   "base_colour": "#f2c230",
+   "status": "draft"
+  },
+  {
+   "name": "Bromothymol blue",
+   "range": [
+    6.0,
+    7.6
+   ],
+   "acid_colour": "#f0d33a",
+   "base_colour": "#2a6fd6",
+   "status": "draft"
+  },
+  {
+   "name": "Universal indicator",
+   "range": [
+    1,
+    14
+   ],
+   "note": "Red (strong acid) through orange, yellow and green (neutral) to blue and purple (strong alkali).",
+   "status": "draft"
+  }
+ ],
+ "flame_tests": [
+  {
+   "ion": "Na+",
+   "colour": "#ffa726",
+   "text": "Persistent orange-yellow",
+   "status": "draft"
+  },
+  {
+   "ion": "K+",
+   "colour": "#c58cff",
+   "text": "Lilac",
+   "status": "draft"
+  },
+  {
+   "ion": "Li+",
+   "colour": "#e0405a",
+   "text": "Crimson red",
+   "status": "draft"
+  },
+  {
+   "ion": "Ca2+",
+   "colour": "#e8643a",
+   "text": "Orange-red (brick red)",
+   "status": "draft"
+  },
+  {
+   "ion": "Cu2+",
+   "colour": "#2fbf8f",
+   "text": "Blue-green",
+   "status": "draft"
+  }
+ ]
+}

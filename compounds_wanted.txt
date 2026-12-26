@@ -1,0 +1,8 @@
+# one compound name per line; lines starting with # are ignored
+sodium chloride
+hydrochloric acid
+sodium hydroxide
+copper(II) sulfate
+silver nitrate
+ethanol
+ethanoic acid
