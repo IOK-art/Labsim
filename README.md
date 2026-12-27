@@ -1,31 +1,38 @@
 # IOK Chemistry Laboratory
 
-A 3D chemistry lab simulator that runs in any modern browser (phone, tablet, PC). It reads reaction data from `data/reactions.json`, so results come from a reviewed file and not from AI.
+A 3D virtual chemistry lab that runs in a web browser. Choose glassware, add elements and compounds in measured amounts, and watch temperature, pH, colours, gases and flames change.
 
-## Publish it on GitHub Pages
-1. Create a free GitHub account and make a **new public repository** (for example `iok-chemistry-lab`).
-2. Upload the files:
-   - On a computer: **Add file > Upload files**, drag in `index.html`, `.nojekyll` and the `data` and `tools` folders, then **Commit changes**.
-   - The hidden `.github` folder is often skipped by the web uploader. Add the check by choosing **Add file > Create new file**, typing `.github/workflows/validate.yml` as the name, and pasting the contents of that file.
-   - Or use Git or GitHub Desktop, which upload everything.
-3. Open **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and `/ (root)`, then **Save**.
-4. After about a minute the site is at `https://YOUR-NAME.github.io/REPO-NAME/`.
-5. Test it: tap **Add substance**, add hydrochloric acid, then sodium hydroxide. The Observation drop-down should show "Dataset entry, DRAFT".
+**Open the lab:** https://iok-art.github.io/Labsim/
 
-## Things to know
-- **Do not open `index.html` from your files.** Browsers block it from reading `data/`. Use the Pages address, or run `python -m http.server` in the folder and open `http://localhost:8000`.
-- **Internet is needed** to load the 3D library. The "Observe (AI)" button hides itself outside Claude.
-- **Strict mode:** add `?strict=1` to the address to show only entries marked `verified`. Right now none are verified, so strict mode shows no dataset notes.
-- The simulator's built-in reaction rules still run alongside the dataset. The dataset adds checked notes; it does not replace the rules yet.
+## What you can do
+- Add any of the 118 elements and about 200 compounds to beakers, flasks, test tubes and foam cups.
+- Choose a mass or volume, and dilute or concentrated acids and bases.
+- Heat on a hotplate, stir, expose to air, or apply a flame.
+- Read the digital thermometer, pH meter and volume meter.
+- Open **Observation** to see notes, equations and a limiting-reagent summary.
+- Run titrations with indicators, electrolysis, and standard cell potentials.
+- Undo steps, save experiments in your browser, and copy a lab report.
 
-## Adding and verifying reactions
-1. Edit `data/reactions.json` (copy an existing entry). Keep `status` as `draft`.
-2. Commit. The **Actions** tab runs `tools/validate.py`. A red cross means an equation does not balance or a field is wrong.
-3. A reviewer checks the entry against a cited source, then sets `status` to `verified` and fills `source`, `reviewer` and `reviewed_on`.
-4. `data/tests.json` holds gas tests, indicator ranges and flame tests (not shown in the simulator yet).
+## Where the reactions come from
+The simulator uses built-in rules plus the reviewed file `data/reactions.json`. It does not use AI on this site. If a combination has no entry, it says "no verified data" and offers a **Request this reaction** button that opens a GitHub issue.
 
-## Reaction requests
-When a student adds a combination that has no dataset entry, a **Request this reaction on GitHub** button appears. It opens a pre-filled issue in this repository (the repository name is read from the web address, so it only appears on `github.io` addresses). Check the **Issues** tab, research each request against a cited source, then add it to `data/reactions.json` as a draft. Issues must be enabled under Settings (they are on by default).
+## Current status
+- Every dataset entry is currently a **draft**. None has been verified against a cited source yet.
+- Add `?strict=1` to the web address to show only entries marked `verified`.
+- The simulator is designed for phones, tablets and PCs, but has not been tested on every device.
+- It needs an internet connection to load the 3D library.
+- `data/tests.json` (gas tests, indicators, flame tests) is not shown in the simulator yet.
+
+## Adding or verifying reactions
+1. Edit `data/reactions.json`. Copy an existing entry and keep `status` as `draft`.
+2. Commit the change. The **Actions** tab checks that the equation balances and the fields are valid.
+3. A reviewer checks the entry against a cited source, then sets `status` to `verified` and fills in `source`, `reviewer` and `reviewed_on`.
+
+## Running it on your own computer
+Do not open `index.html` directly from your files, because browsers block it from reading `data/`. Run `python -m http.server` in the folder and open `http://localhost:8000`.
 
 ## Licence notes
-Choose a licence for the code yourself. Do not copy text from OpenStax or other textbooks into the data: its current section pages say CC BY-NC-SA and restrict AI use. Record facts in your own words and cite the source. See `tools/README` notes in the toolkit for database licences (PubChem, NIST, Open Reaction Database).
+- Choose a licence for the code before sharing it widely.
+- Do not copy text from textbooks into the data. Record facts in your own words and cite the source.
+- OpenStax Chemistry's section pages currently state CC BY-NC-SA and restrict AI use, so check its terms before using it.
+- Database terms differ: PubChem is mostly public domain, NIST data is copyrighted reference data, and the Open Reaction Database is CC-BY-SA-4.0.
