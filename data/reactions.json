@@ -1,0 +1,2279 @@
+{
+ "schema_version": 2,
+ "note": "Schema 2. Every entry is a DRAFT until a reviewer checks it against a cited source. 'render_hex' values are display colours for the simulator, not measurements; the description is the observation.",
+ "reactions": [
+  {
+   "id": "neutralisation-strong",
+   "type": "acid-base",
+   "reactants": [
+    {
+     "f": "H^+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "OH^-",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "H2O",
+     "n": 1,
+     "state": "l"
+    }
+   ],
+   "conditions": {
+    "temperature_c": "any"
+   },
+   "observations": {
+    "text": "No visible change; the solution warms.",
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "zinc-copper-displacement",
+   "type": "redox-displacement",
+   "reactants": [
+    {
+     "f": "Zn",
+     "n": 1,
+     "state": "s"
+    },
+    {
+     "f": "Cu^2+",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Zn^2+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "Cu",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "observations": {
+    "text": "Blue colour fades; a brown-pink copper layer forms on the zinc.",
+    "solution": {
+     "description": "blue colour fades to colourless",
+     "render_hex": null,
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "solid_product": {
+     "formula": "Cu",
+     "description": "reddish-brown copper deposit on the zinc",
+     "render_hex": "#b8693a",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "silver-chloride-precipitation",
+   "type": "precipitation",
+   "reactants": [
+    {
+     "f": "Ag^+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "Cl^-",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "AgCl",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "observations": {
+    "text": "A white precipitate forms.",
+    "precipitate": {
+     "formula": "AgCl",
+     "description": "white precipitate",
+     "render_hex": "#f4f4f4",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "irritant",
+     "note": "Silver salts stain skin and surfaces."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "magnesium-hydrochloric-acid",
+   "type": "metal-acid",
+   "reactants": [
+    {
+     "f": "Mg",
+     "n": 1,
+     "state": "s"
+    },
+    {
+     "f": "H^+",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Mg^2+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "H2",
+     "n": 1,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "Fizzing; the metal dissolves and the tube warms.",
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless hydrogen gas; only the bubbles are visible",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "moderate",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "flammable_gas",
+     "note": "Hydrogen is flammable."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "sodium-water",
+   "type": "metal-water",
+   "reactants": [
+    {
+     "f": "Na",
+     "n": 2,
+     "state": "s"
+    },
+    {
+     "f": "H2O",
+     "n": 2,
+     "state": "l"
+    }
+   ],
+   "products": [
+    {
+     "f": "Na^+",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "OH^-",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "H2",
+     "n": 1,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "Floats, darts about, may burn orange; alkaline solution.",
+    "flame": {
+     "description": "orange-yellow flame, sometimes burning",
+     "render_hex": "#ffa726",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless hydrogen gas; only the bubbles are visible",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "large",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "violent_reaction",
+     "note": "Can spit and ignite the hydrogen."
+    },
+    {
+     "type": "flammable_gas",
+     "note": "Hydrogen is flammable."
+    },
+    {
+     "type": "corrosive",
+     "note": "The sodium hydroxide formed is corrosive."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "calcium-carbonate-acid",
+   "type": "acid-carbonate",
+   "reactants": [
+    {
+     "f": "CaCO3",
+     "n": 1,
+     "state": "s"
+    },
+    {
+     "f": "H^+",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Ca^2+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "CO2",
+     "n": 1,
+     "state": "g"
+    },
+    {
+     "f": "H2O",
+     "n": 1,
+     "state": "l"
+    }
+   ],
+   "observations": {
+    "text": "Fizzing as the solid dissolves.",
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless carbon dioxide; only the bubbles are visible",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "methane-combustion",
+   "type": "combustion",
+   "reactants": [
+    {
+     "f": "CH4",
+     "n": 1,
+     "state": "g"
+    },
+    {
+     "f": "O2",
+     "n": 2,
+     "state": "g"
+    }
+   ],
+   "products": [
+    {
+     "f": "CO2",
+     "n": 1,
+     "state": "g"
+    },
+    {
+     "f": "H2O",
+     "n": 2,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "Burns with a pale blue flame and gives out heat. Water vapour condenses on a cold surface; limewater turns cloudy with the carbon dioxide.",
+    "flame": {
+     "description": "pale blue flame",
+     "render_hex": "#4a7cff",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless carbon dioxide and water vapour",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "large",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "conditions": {
+    "needs": [
+     "ignition",
+     "oxygen"
+    ]
+   },
+   "hazards": [
+    {
+     "type": "flammable_gas",
+     "note": "Methane is flammable."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "methane-incomplete-combustion",
+   "type": "combustion",
+   "reactants": [
+    {
+     "f": "CH4",
+     "n": 2,
+     "state": "g"
+    },
+    {
+     "f": "O2",
+     "n": 3,
+     "state": "g"
+    }
+   ],
+   "products": [
+    {
+     "f": "CO",
+     "n": 2,
+     "state": "g"
+    },
+    {
+     "f": "H2O",
+     "n": 4,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "With too little air the flame turns yellow and smoky. The carbon monoxide made is colourless and odourless.",
+    "flame": {
+     "description": "yellow, smoky flame",
+     "render_hex": "#ffb300",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless carbon monoxide, which has no smell",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "large",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "conditions": {
+    "needs": [
+     "ignition",
+     "limited oxygen"
+    ]
+   },
+   "hazards": [
+    {
+     "type": "toxic_gas",
+     "note": "Carbon monoxide is poisonous and odourless."
+    },
+    {
+     "type": "flammable_gas",
+     "note": "Methane is flammable."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "ethanol-combustion",
+   "type": "combustion",
+   "reactants": [
+    {
+     "f": "C2H5OH",
+     "n": 1,
+     "state": "l"
+    },
+    {
+     "f": "O2",
+     "n": 3,
+     "state": "g"
+    }
+   ],
+   "products": [
+    {
+     "f": "CO2",
+     "n": 2,
+     "state": "g"
+    },
+    {
+     "f": "H2O",
+     "n": 3,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "Burns with a pale blue flame that is hard to see in bright light, giving out heat.",
+    "flame": {
+     "description": "pale blue flame, hard to see in bright light",
+     "render_hex": "#6f8cff",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless carbon dioxide and water vapour",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "large",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "conditions": {
+    "needs": [
+     "ignition",
+     "oxygen"
+    ]
+   },
+   "hazards": [
+    {
+     "type": "flammable_liquid",
+     "note": "Ethanol is flammable."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "hexane-combustion",
+   "type": "combustion",
+   "reactants": [
+    {
+     "f": "C6H14",
+     "n": 2,
+     "state": "l"
+    },
+    {
+     "f": "O2",
+     "n": 19,
+     "state": "g"
+    }
+   ],
+   "products": [
+    {
+     "f": "CO2",
+     "n": 12,
+     "state": "g"
+    },
+    {
+     "f": "H2O",
+     "n": 14,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "Burns with a yellow, slightly smoky flame and gives out a lot of heat.",
+    "flame": {
+     "description": "yellow, slightly smoky flame",
+     "render_hex": "#ffb300",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless carbon dioxide and water vapour",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "large",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "conditions": {
+    "needs": [
+     "ignition",
+     "oxygen"
+    ]
+   },
+   "hazards": [
+    {
+     "type": "flammable_liquid",
+     "note": "Hexane is highly flammable."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "hydrogen-combustion",
+   "type": "combustion",
+   "reactants": [
+    {
+     "f": "H2",
+     "n": 2,
+     "state": "g"
+    },
+    {
+     "f": "O2",
+     "n": 1,
+     "state": "g"
+    }
+   ],
+   "products": [
+    {
+     "f": "H2O",
+     "n": 2,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "A lit test tube of hydrogen burns with a squeaky pop; the flame is almost colourless. Drops of water form on the tube.",
+    "flame": {
+     "description": "almost colourless flame with a squeaky pop in a test tube",
+     "render_hex": "#c9d8ff",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "gas": {
+     "visibility": "not_visible",
+     "description": "water vapour",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "large",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "conditions": {
+    "needs": [
+     "ignition",
+     "oxygen"
+    ]
+   },
+   "hazards": [
+    {
+     "type": "explosive_mixture",
+     "note": "Hydrogen and air can explode."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "magnesium-combustion",
+   "type": "combustion",
+   "reactants": [
+    {
+     "f": "Mg",
+     "n": 2,
+     "state": "s"
+    },
+    {
+     "f": "O2",
+     "n": 1,
+     "state": "g"
+    }
+   ],
+   "products": [
+    {
+     "f": "MgO",
+     "n": 2,
+     "state": "s"
+    }
+   ],
+   "observations": {
+    "text": "Burns with a dazzling white light and leaves a white powder. Do not look straight at the flame.",
+    "flame": {
+     "description": "dazzling white flame",
+     "render_hex": "#ffffff",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "solid_product": {
+     "formula": "MgO",
+     "description": "white powder",
+     "render_hex": "#f4f4f4",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "large",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "conditions": {
+    "needs": [
+     "ignition",
+     "oxygen"
+    ]
+   },
+   "hazards": [
+    {
+     "type": "eye_damage",
+     "note": "The bright light can damage eyes."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "sulfur-combustion",
+   "type": "combustion",
+   "reactants": [
+    {
+     "f": "S",
+     "n": 1,
+     "state": "s"
+    },
+    {
+     "f": "O2",
+     "n": 1,
+     "state": "g"
+    }
+   ],
+   "products": [
+    {
+     "f": "SO2",
+     "n": 1,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "Melts and burns with a small blue flame, giving a colourless gas with a sharp, choking smell.",
+    "flame": {
+     "description": "small blue flame",
+     "render_hex": "#3b5bff",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless sulfur dioxide with a choking smell",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "moderate",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "conditions": {
+    "needs": [
+     "ignition",
+     "oxygen"
+    ]
+   },
+   "hazards": [
+    {
+     "type": "toxic_gas",
+     "note": "Sulfur dioxide is toxic and irritating."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "hcl-naoh-neutralisation",
+   "type": "acid-base",
+   "reactants": [
+    {
+     "f": "HCl",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "NaOH",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "NaCl",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "H2O",
+     "n": 1,
+     "state": "l"
+    }
+   ],
+   "observations": {
+    "text": "No visible change without an indicator; the mixture warms. With an indicator the colour changes at the end point.",
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "h2so4-naoh-neutralisation",
+   "type": "acid-base",
+   "reactants": [
+    {
+     "f": "H2SO4",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "NaOH",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Na2SO4",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "H2O",
+     "n": 2,
+     "state": "l"
+    }
+   ],
+   "observations": {
+    "text": "No visible change without an indicator; the mixture warms noticeably.",
+    "thermal": {
+     "direction": "increase",
+     "size": "moderate",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "corrosive",
+     "note": "Both reagents are corrosive when concentrated."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "hcl-sodium-hydrogencarbonate",
+   "type": "acid-carbonate",
+   "reactants": [
+    {
+     "f": "HCl",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "NaHCO3",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "NaCl",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "H2O",
+     "n": 1,
+     "state": "l"
+    },
+    {
+     "f": "CO2",
+     "n": 1,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "Fizzes as colourless carbon dioxide forms; the mixture cools slightly.",
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless carbon dioxide; only the bubbles are visible",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "decrease",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "ethanoic-acid-sodium-hydrogencarbonate",
+   "type": "acid-carbonate",
+   "reactants": [
+    {
+     "f": "CH3COOH",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "NaHCO3",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "CH3COONa",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "H2O",
+     "n": 1,
+     "state": "l"
+    },
+    {
+     "f": "CO2",
+     "n": 1,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "Fizzes steadily as carbon dioxide forms, with a faint smell of vinegar.",
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless carbon dioxide; only the bubbles are visible",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "decrease",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "irritant",
+     "note": "Vinegar smell."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "citric-acid-sodium-hydrogencarbonate",
+   "type": "acid-carbonate",
+   "reactants": [
+    {
+     "f": "C6H8O7",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "NaHCO3",
+     "n": 3,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Na3C6H5O7",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "H2O",
+     "n": 3,
+     "state": "l"
+    },
+    {
+     "f": "CO2",
+     "n": 3,
+     "state": "g"
+    }
+   ],
+   "observations": {
+    "text": "Fizzes strongly and the mixture feels noticeably colder (endothermic).",
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless carbon dioxide; only the bubbles are visible",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "decrease",
+     "size": "moderate",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "magnesium-hydroxide-hcl",
+   "type": "acid-base",
+   "reactants": [
+    {
+     "f": "Mg(OH)2",
+     "n": 1,
+     "state": "s"
+    },
+    {
+     "f": "HCl",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "MgCl2",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "H2O",
+     "n": 2,
+     "state": "l"
+    }
+   ],
+   "observations": {
+    "text": "The white solid dissolves to a clear solution. No gas is given off.",
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "ammonia-hydrogen-chloride",
+   "type": "acid-base",
+   "reactants": [
+    {
+     "f": "NH3",
+     "n": 1,
+     "state": "g"
+    },
+    {
+     "f": "HCl",
+     "n": 1,
+     "state": "g"
+    }
+   ],
+   "products": [
+    {
+     "f": "NH4Cl",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "observations": {
+    "text": "Dense white smoke forms where the two gases meet.",
+    "solid_product": {
+     "formula": "NH4Cl",
+     "description": "dense white smoke where the gases meet",
+     "render_hex": "#f4f4f4",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the reaction type and every observation against a cited source (e.g. OpenStax Chemistry 2e section 4.2 for the reaction type).",
+   "hazards": [
+    {
+     "type": "irritant",
+     "note": "Ammonia and hydrogen chloride gases irritate the nose, eyes and lungs."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "permanganate-iron2",
+   "type": "redox",
+   "reactants": [
+    {
+     "f": "MnO4^-",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "Fe^2+",
+     "n": 5,
+     "state": "aq"
+    },
+    {
+     "f": "H^+",
+     "n": 8,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Mn^2+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "Fe^3+",
+     "n": 5,
+     "state": "aq"
+    },
+    {
+     "f": "H2O",
+     "n": 4,
+     "state": "l"
+    }
+   ],
+   "conditions": {
+    "needs": [
+     "acid"
+    ]
+   },
+   "observations": {
+    "text": "The purple permanganate colour disappears as it is added. When the iron(II) is used up, one extra drop leaves a lasting pink colour.",
+    "solution": {
+     "description": "purple colour disappears; the iron(II) goes from pale green to yellow-brown",
+     "render_hex": "#d9a441",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source (e.g. a standard electrode potential table).",
+   "hazards": [
+    {
+     "type": "oxidiser",
+     "note": "Permanganate is a strong oxidiser."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "permanganate-peroxide",
+   "type": "redox",
+   "reactants": [
+    {
+     "f": "MnO4^-",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "H2O2",
+     "n": 5,
+     "state": "aq"
+    },
+    {
+     "f": "H^+",
+     "n": 6,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Mn^2+",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "O2",
+     "n": 5,
+     "state": "g"
+    },
+    {
+     "f": "H2O",
+     "n": 8,
+     "state": "l"
+    }
+   ],
+   "conditions": {
+    "needs": [
+     "acid"
+    ]
+   },
+   "observations": {
+    "text": "The purple colour fades and colourless oxygen bubbles off.",
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless oxygen; only the bubbles are visible",
+     "render_hex": null
+    },
+    "solution": {
+     "description": "purple colour fades to almost colourless",
+     "render_hex": null,
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source (e.g. a standard electrode potential table).",
+   "hazards": [
+    {
+     "type": "oxidiser",
+     "note": "Permanganate is a strong oxidiser."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "dichromate-iron2",
+   "type": "redox",
+   "reactants": [
+    {
+     "f": "Cr2O7^2-",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "Fe^2+",
+     "n": 6,
+     "state": "aq"
+    },
+    {
+     "f": "H^+",
+     "n": 14,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Cr^3+",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "Fe^3+",
+     "n": 6,
+     "state": "aq"
+    },
+    {
+     "f": "H2O",
+     "n": 7,
+     "state": "l"
+    }
+   ],
+   "conditions": {
+    "needs": [
+     "acid"
+    ]
+   },
+   "observations": {
+    "text": "The orange solution turns green.",
+    "solution": {
+     "description": "orange solution turns green",
+     "render_hex": "#4c9a4c",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source (e.g. a standard electrode potential table).",
+   "hazards": [
+    {
+     "type": "carcinogen",
+     "note": "Chromium(VI) compounds are carcinogenic."
+    },
+    {
+     "type": "toxic",
+     "note": "Dichromate is toxic."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "peroxide-iodide",
+   "type": "redox",
+   "reactants": [
+    {
+     "f": "H2O2",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "I^-",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "H^+",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "I2",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "H2O",
+     "n": 2,
+     "state": "l"
+    }
+   ],
+   "conditions": {
+    "needs": [
+     "acid"
+    ]
+   },
+   "observations": {
+    "text": "The colourless solution turns yellow-brown as iodine forms.",
+    "solution": {
+     "description": "colourless solution turns yellow-brown as iodine forms",
+     "render_hex": "#8b5a2b",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source (e.g. a standard electrode potential table).",
+   "hazards": [
+    {
+     "type": "oxidiser",
+     "note": "Hydrogen peroxide is an oxidiser."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "iodine-thiosulfate",
+   "type": "redox",
+   "reactants": [
+    {
+     "f": "I2",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "S2O3^2-",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "I^-",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "S4O6^2-",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "The brown iodine colour disappears.",
+    "solution": {
+     "description": "brown colour disappears",
+     "render_hex": null,
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source (e.g. a standard electrode potential table).",
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "iron3-iodide",
+   "type": "redox",
+   "reactants": [
+    {
+     "f": "Fe^3+",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "I^-",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Fe^2+",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "I2",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "The yellow-brown solution darkens to brown as iodine forms.",
+    "solution": {
+     "description": "yellow-brown solution darkens to brown as iodine forms",
+     "render_hex": "#8b5a2b",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source (e.g. a standard electrode potential table).",
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "chlorine-iodide",
+   "type": "redox",
+   "reactants": [
+    {
+     "f": "Cl2",
+     "n": 1,
+     "state": "g"
+    },
+    {
+     "f": "I^-",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Cl^-",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "I2",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "The colourless solution turns brown as iodine forms.",
+    "gas": {
+     "visibility": "visible",
+     "description": "pale green-yellow chlorine gas",
+     "render_hex": "#c8e06a"
+    },
+    "solution": {
+     "description": "colourless solution turns brown as iodine forms",
+     "render_hex": "#8b5a2b",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source (e.g. a standard electrode potential table).",
+   "hazards": [
+    {
+     "type": "toxic_gas",
+     "note": "Chlorine is toxic and corrosive to the lungs."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "chlorine-bromide",
+   "type": "redox",
+   "reactants": [
+    {
+     "f": "Cl2",
+     "n": 1,
+     "state": "g"
+    },
+    {
+     "f": "Br^-",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Cl^-",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "Br2",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "The colourless solution turns orange as bromine forms.",
+    "gas": {
+     "visibility": "visible",
+     "description": "pale green-yellow chlorine gas",
+     "render_hex": "#c8e06a"
+    },
+    "solution": {
+     "description": "colourless solution turns orange as bromine forms",
+     "render_hex": "#ee9a33",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source (e.g. a standard electrode potential table).",
+   "hazards": [
+    {
+     "type": "toxic_gas",
+     "note": "Chlorine is toxic and corrosive to the lungs."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "barium-sulfate-precipitation",
+   "type": "precipitation",
+   "reactants": [
+    {
+     "f": "Ba^2+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "SO4^2-",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "BaSO4",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "A dense white precipitate forms immediately.",
+    "precipitate": {
+     "formula": "BaSO4",
+     "description": "white precipitate",
+     "render_hex": "#f4f4f4",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "hazards": [
+    {
+     "type": "toxic",
+     "note": "Soluble barium salts are toxic."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source.",
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "lead-iodide-precipitation",
+   "type": "precipitation",
+   "reactants": [
+    {
+     "f": "Pb^2+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "I^-",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "PbI2",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "A bright yellow precipitate forms.",
+    "precipitate": {
+     "formula": "PbI2",
+     "description": "bright yellow precipitate",
+     "render_hex": "#f2d311",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "hazards": [
+    {
+     "type": "toxic",
+     "note": "Lead compounds are toxic."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source.",
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "copper-hydroxide-precipitation",
+   "type": "precipitation",
+   "reactants": [
+    {
+     "f": "Cu^2+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "OH^-",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Cu(OH)2",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "A pale blue gelatinous precipitate forms.",
+    "precipitate": {
+     "formula": "Cu(OH)2",
+     "description": "pale blue gelatinous precipitate",
+     "render_hex": "#4f86d6",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "hazards": [
+    {
+     "type": "corrosive",
+     "note": "The alkali used is corrosive."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source.",
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "iron3-hydroxide-precipitation",
+   "type": "precipitation",
+   "reactants": [
+    {
+     "f": "Fe^3+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "OH^-",
+     "n": 3,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Fe(OH)3",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "A red-brown precipitate forms.",
+    "precipitate": {
+     "formula": "Fe(OH)3",
+     "description": "red-brown precipitate",
+     "render_hex": "#a5502a",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "hazards": [
+    {
+     "type": "corrosive",
+     "note": "The alkali used is corrosive."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source.",
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "silver-bromide-precipitation",
+   "type": "precipitation",
+   "reactants": [
+    {
+     "f": "Ag^+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "Br^-",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "AgBr",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "A cream precipitate forms.",
+    "precipitate": {
+     "formula": "AgBr",
+     "description": "cream precipitate",
+     "render_hex": "#efe6b0",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "hazards": [
+    {
+     "type": "irritant",
+     "note": "Silver salts stain skin and surfaces."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source.",
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "silver-iodide-precipitation",
+   "type": "precipitation",
+   "reactants": [
+    {
+     "f": "Ag^+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "I^-",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "AgI",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "A pale yellow precipitate forms.",
+    "precipitate": {
+     "formula": "AgI",
+     "description": "pale yellow precipitate",
+     "render_hex": "#e8d44a",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "hazards": [
+    {
+     "type": "irritant",
+     "note": "Silver salts stain skin and surfaces."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source.",
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "calcium-carbonate-precipitation",
+   "type": "precipitation",
+   "reactants": [
+    {
+     "f": "Ca^2+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "CO3^2-",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "CaCO3",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "A white precipitate forms.",
+    "precipitate": {
+     "formula": "CaCO3",
+     "description": "white precipitate",
+     "render_hex": "#f4f4f4",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source.",
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "magnesium-hydroxide-precipitation",
+   "type": "precipitation",
+   "reactants": [
+    {
+     "f": "Mg^2+",
+     "n": 1,
+     "state": "aq"
+    },
+    {
+     "f": "OH^-",
+     "n": 2,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Mg(OH)2",
+     "n": 1,
+     "state": "s"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "A white precipitate forms.",
+    "precipitate": {
+     "formula": "Mg(OH)2",
+     "description": "white precipitate",
+     "render_hex": "#f4f4f4",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "none",
+     "size": "none",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "hazards": [
+    {
+     "type": "corrosive",
+     "note": "The alkali used is corrosive."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source.",
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "permanganate-oxalate",
+   "type": "redox",
+   "reactants": [
+    {
+     "f": "MnO4^-",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "C2O4^2-",
+     "n": 5,
+     "state": "aq"
+    },
+    {
+     "f": "H^+",
+     "n": 16,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Mn^2+",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "CO2",
+     "n": 10,
+     "state": "g"
+    },
+    {
+     "f": "H2O",
+     "n": 8,
+     "state": "l"
+    }
+   ],
+   "conditions": {
+    "needs": [
+     "acid",
+     "heat"
+    ]
+   },
+   "observations": {
+    "text": "Slow in the cold. Warm to about 60 degrees C: the purple colour fades and colourless carbon dioxide bubbles off.",
+    "solution": {
+     "description": "purple colour fades to almost colourless",
+     "render_hex": null,
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "gas": {
+     "visibility": "not_visible",
+     "description": "colourless carbon dioxide; only the bubbles are visible",
+     "render_hex": null
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "hazards": [
+    {
+     "type": "oxidiser",
+     "note": "Permanganate is a strong oxidiser."
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source.",
+   "sources": [],
+   "review": null
+  },
+  {
+   "id": "iron3-tin2",
+   "type": "redox",
+   "reactants": [
+    {
+     "f": "Fe^3+",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "Sn^2+",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "products": [
+    {
+     "f": "Fe^2+",
+     "n": 2,
+     "state": "aq"
+    },
+    {
+     "f": "Sn^4+",
+     "n": 1,
+     "state": "aq"
+    }
+   ],
+   "conditions": {
+    "needs": []
+   },
+   "observations": {
+    "text": "The yellow-brown iron(III) fades to pale green iron(II).",
+    "solution": {
+     "description": "yellow-brown fades to pale green",
+     "render_hex": "#cfe8c4",
+     "render_note": "Display colour only. The description is the observation."
+    },
+    "thermal": {
+     "direction": "increase",
+     "size": "small",
+     "delta_c": null,
+     "note": "Add a measured temperature change when a source is found."
+    }
+   },
+   "hazards": [
+    {
+     "type": "none",
+     "note": ""
+    }
+   ],
+   "simulation_restrictions": [
+    "Teaching scale only: the simulator does not show quantities that would be unsafe or any handling procedure."
+   ],
+   "status": "draft",
+   "verify_against": "General chemistry textbook; reviewer must confirm the equation, conditions, colours and potentials against a cited source.",
+   "sources": [],
+   "review": null
+  }
+ ]
+}
